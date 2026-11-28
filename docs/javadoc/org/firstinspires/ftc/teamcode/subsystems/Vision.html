@@ -89,8 +89,10 @@ loadScripts(document, 'script');</script>
 <li><a href="#getScorableCells()" tabindex="0">getScorableCells()</a></li>
 <li><a href="#getBestCell(org.firstinspires.ftc.teamcode.subsystems.Vision.Cell.Color)" tabindex="0">getBestCell(Vision.Cell.Color)</a></li>
 <li><a href="#getBestCell(org.firstinspires.ftc.teamcode.subsystems.Vision.Cell.Color,org.firstinspires.ftc.teamcode.subsystems.Vision.Cell.Location)" tabindex="0">getBestCell(Vision.Cell.Color, Vision.Cell.Location)</a></li>
+<li><a href="#isRedScoringScorable()" tabindex="0">isRedScoringScorable()</a></li>
 <li><a href="#isRedAudienceScorable()" tabindex="0">isRedAudienceScorable()</a></li>
 <li><a href="#isBlueAudienceScorable()" tabindex="0">isBlueAudienceScorable()</a></li>
+<li><a href="#isBlueScoringScorable()" tabindex="0">isBlueScoringScorable()</a></li>
 <li><a href="#getRedAudienceCell()" tabindex="0">getRedAudienceCell()</a></li>
 <li><a href="#getBlueAudienceCell()" tabindex="0">getBlueAudienceCell()</a></li>
 <li><a href="#getDetections()" tabindex="0">getDetections()</a></li>
@@ -278,10 +280,16 @@ or null if none is visible.</div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isBlueAudienceScorable()" class="member-name-link">isBlueAudienceScorable</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isCellScorable(org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection)" class="member-name-link">isCellScorable</a><wbr>(org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection&nbsp;cluster)</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isBlueScoringScorable()" class="member-name-link">isBlueScoringScorable</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isRedAudienceScorable()" class="member-name-link">isRedAudienceScorable</a>()</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isCellScorable(org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection)" class="member-name-link">isCellScorable</a><wbr>(org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection&nbsp;cluster)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isRedAudienceScorable()" class="member-name-link">isRedAudienceScorable</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isRedScoringScorable()" class="member-name-link">isRedScoringScorable</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>dev.nextftc.core.commands.Command</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#pauseStream()" class="member-name-link">pauseStream</a>()</code></div>
@@ -594,6 +602,14 @@ or null if none is visible.</div>
 </section>
 </li>
 <li>
+<section class="detail" id="isRedScoringScorable()">
+<h3>isRedScoringScorable</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isRedScoringScorable</span>()</div>
+</div>
+</section>
+</li>
+<li>
 <section class="detail" id="isRedAudienceScorable()">
 <h3>isRedAudienceScorable</h3>
 <div class="horizontal-scroll">
@@ -606,6 +622,14 @@ or null if none is visible.</div>
 <h3>isBlueAudienceScorable</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isBlueAudienceScorable</span>()</div>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="isBlueScoringScorable()">
+<h3>isBlueScoringScorable</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isBlueScoringScorable</span>()</div>
 </div>
 </section>
 </li>

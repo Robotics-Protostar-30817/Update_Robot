@@ -166,10 +166,10 @@ public class Vision implements Subsystem {
      * Can be called from CameraTest after live-tuning offsets.
      */
     public void rebuildPortal(HardwareMap hardwareMap) {
-        if (visionPortal != null) {
-            visionPortal.close();
-        }
-
+        //if (visionPortal != null) {
+        //    visionPortal.close();
+        //}
+        close();
         whiteBalanceConfigured = false;
 
         Position cameraPosition = new Position(
@@ -223,7 +223,14 @@ public class Vision implements Subsystem {
 
     @Override
     public void periodic() {
-        if (aprilTag == null) return;
+        //if (aprilTag == null) return;
+        if (aprilTag == null
+                || visionPortal == null
+                || visionPortal.getCameraState() != VisionPortal.CameraState.STREAMING) {
+
+            clearCachedDetections();
+            return;
+        }
         if(!whiteBalanceConfigured){
             applyWhiteBalance();
         }
@@ -310,6 +317,11 @@ public class Vision implements Subsystem {
         bestScorableCell = best;
     }
 
+    private void clearCachedDetections() {
+        cachedDetections = Collections.emptyList();
+        scorableCells = Collections.emptyList();
+        bestScorableCell = null;
+    }
     /** Returns true if any scorable cell (any color, any location) is currently detected. */
     public boolean hasScorableCell() {
         return bestScorableCell != null && bestScorableCell.isScorable();
@@ -366,12 +378,19 @@ public class Vision implements Subsystem {
         return bestMatch;
     }
 
+    public boolean isRedScoringScorable() {
+        return getBestCell(Cell.Color.RED, Cell.Location.SCORING) != null;
+    }
     public boolean isRedAudienceScorable() {
         return getBestCell(Cell.Color.RED, Cell.Location.AUDIENCE) != null;
     }
 
     public boolean isBlueAudienceScorable() {
         return getBestCell(Cell.Color.BLUE, Cell.Location.AUDIENCE) != null;
+    }
+
+    public boolean isBlueScoringScorable() {
+        return getBestCell(Cell.Color.BLUE, Cell.Location.SCORING) != null;
     }
 
     public Cell getRedAudienceCell() {
@@ -408,5 +427,10 @@ public class Vision implements Subsystem {
             visionPortal.close();
             visionPortal = null;
         }
+
+        aprilTag = null;
+        whiteBalanceConfigured = false;
+
+        clearCachedDetections();
     }
 }

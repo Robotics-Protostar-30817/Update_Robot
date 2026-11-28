@@ -90,15 +90,15 @@ public class Robot {
                                      Vision.Cell.Color alliance,
                                      Vision.Cell.Location targetLocation,
                                      boolean useNextFtcScheduler) {
-        turret.init(hardwareMap.get(DcMotorEx.class, "turret"));
+        turret.init(hardwareMap.get(DcMotorEx.class, "turret"));//
         hood.init(hardwareMap.get(Servo.class, "hood"));
-        flywheel.init(hardwareMap.get(DcMotorEx.class, "flywheel"));
+        flywheel.init(hardwareMap.get(DcMotorEx.class, "flywheel"));//reverse
         transfer.init(
-                hardwareMap.get(DcMotorEx.class, "transfer1"),
-                hardwareMap.get(DcMotorEx.class, "transfer2")
+                hardwareMap.get(DcMotorEx.class, "transfer1"),//forward
+                hardwareMap.get(DcMotorEx.class, "transfer2")//forward
         );
-        blocker.init(hardwareMap.get(Servo.class, "blocker"));
-        intakeRamp.init(hardwareMap.get(Servo.class, "intake"));
+        blocker.init(hardwareMap.get(Servo.class, "blocker"));//
+        intakeRamp.init(hardwareMap.get(Servo.class, "ramp"));//
 
         vision.init(hardwareMap, telemetry);
         vision.setEnableTelemetry(false);

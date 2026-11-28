@@ -3,7 +3,9 @@ package org.firstinspires.ftc.teamcode.opmodes.tele;
 
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 
 import org.firstinspires.ftc.teamcode.subsystems.Flywheel;
 
@@ -13,8 +15,11 @@ import org.firstinspires.ftc.teamcode.subsystems.Flywheel;
  *
  * A: Start flywheel
  * B: Stop flywheel
- * D-pad Up: Increase power by 0.05
- * D-pad Down: Decrease power by 0.05
+ * D-pad Up: Increase velocity by V_step
+ * D-pad Down: Decrease velocity by V_step
+ *
+ * D-pad right: Increase P by P_step
+ * D-pad left: Decrease P by P_step
  *
  * Motor rated speed: 6000 RPM
  * Belt ratio: 1:1
@@ -26,19 +31,19 @@ public final class FlywheelManualTest extends OpMode {
 
     // Must match the FTC Robot Configuration.
     private static final String MOTOR_NAME = "flywheel";
-
-    private static final double POWER_STEP = 0.05;
-
+    private static final double V_STEP = 50;
+    private static final double P_step = 0.1;
     private final Flywheel flywheel = Flywheel.INSTANCE;
+    private double selectedVelocity = 1100;
+    private double verror=0;
+    private double selectedP;
+    private double default_f = 12.5;
 
-    private double selectedPower = 0.30;//initial power setting, it can be increased during testing
+    PIDFCoefficients coefficients;
 
     private boolean running = false;
 
-    private boolean previousUp = false;
-    private boolean previousDown = false;
-    private boolean previousA = false;
-    private boolean previousB = false;
+    //private DcMotor.RunMode default_mode = DcMotor.RunMode.RUN_USING_ENCODER;
 
     @Override
     public void init() {
@@ -48,7 +53,8 @@ public final class FlywheelManualTest extends OpMode {
 
         flywheel.init(motor);
         flywheel.stop();
-
+        coefficients = Flywheel.INSTANCE.getCoefficients();
+        selectedP= coefficients.p;
         running = false;
 
         telemetry.addLine("Flywheel Manual Test");
@@ -57,52 +63,41 @@ public final class FlywheelManualTest extends OpMode {
         telemetry.addLine("");
         telemetry.addLine("A: START");
         telemetry.addLine("B: STOP");
-        telemetry.addLine("D-pad Up/Down: Adjust Power");
+        telemetry.addLine("D-pad Up/Down: Adjust Velocity by 50  Ticks/Sec");
+        telemetry.addLine("D-pad left / right : Adjust P by 0.1");
         telemetry.update();
     }
 
     @Override
     public void loop() {
 
-        // Increase selected power.
-        if (gamepad1.dpad_up && !previousUp) {
-            selectedPower =
-                    Math.min(1.0, selectedPower + POWER_STEP);
+        if (gamepad1.dpadUpWasPressed())
+            selectedVelocity = Math.min(2500, selectedVelocity+V_STEP);
+        if (gamepad1.dpadDownWasPressed())
+            selectedVelocity = Math.max(1000, selectedVelocity-V_STEP);
 
-            if (running) {
-                flywheel.setPower(selectedPower);
-            }
-        }
+        if (gamepad1.dpadRightWasPressed())
+            selectedP = Math.min(15, selectedP+P_step);
+        if (gamepad1.dpadLeftWasPressed())
+            selectedP = Math.max(0, selectedP-P_step);
 
-        // Decrease selected power.
-        if (gamepad1.dpad_down && !previousDown) {
-            selectedPower =
-                    Math.max(0.0, selectedPower - POWER_STEP);
-
-            if (running) {
-                flywheel.setPower(selectedPower);
-            }
-        }
-
-        // Start flywheel.
-        if (gamepad1.a && !previousA) {
+        //start flywheel
+        if (gamepad1.aWasPressed()){
             running = true;
-            flywheel.setPower(selectedPower);
+            PIDFCoefficients cof = new PIDFCoefficients(selectedP,coefficients.i, coefficients.d, default_f);
+            flywheel.setCoefficients(cof);
+            flywheel.setVelocity(selectedVelocity);
         }
 
         // Stop flywheel.
-        if (gamepad1.b && !previousB) {
+        if (gamepad1.bWasPressed()) {
             running = false;
             flywheel.stop();
         }
 
-        // Save previous gamepad states.
-        previousUp = gamepad1.dpad_up;
-        previousDown = gamepad1.dpad_down;
-        previousA = gamepad1.a;
-        previousB = gamepad1.b;
-
         flywheel.periodic();
+
+        verror = selectedVelocity- flywheel.getVelocity();
 
         // Driver Station telemetry.
         telemetry.addLine("=== FLYWHEEL MANUAL TEST ===");
@@ -112,23 +107,23 @@ public final class FlywheelManualTest extends OpMode {
                 running ? "RUNNING" : "STOPPED"
         );
 
-        telemetry.addData(
-                "Selected Power",
-                "%.2f",
-                selectedPower
-        );
+        telemetry.addData("RunMode","%s",flywheel.getRunMode());
 
         telemetry.addData(
-                "Commanded Power",
+                "Selected Velocity",
                 "%.2f",
-                flywheel.getTargetPower()
+                selectedVelocity
         );
+
+        telemetry.addData("Selected p","%.2f", selectedP);
 
         telemetry.addData(
                 "Encoder Velocity",
                 "%.1f ticks/sec",
                 flywheel.getVelocity()
         );
+
+        telemetry.addData("Velocity Error", "%.1f ticks/sec", verror);
 
         telemetry.addData(
                 "Encoder Ticks/Rev",
@@ -154,9 +149,17 @@ public final class FlywheelManualTest extends OpMode {
                 Flywheel.RATED_MOTOR_RPM
         );
 
+        PIDFCoefficients coefficients = Flywheel.INSTANCE.getCoefficients();
+
+        telemetry.addData("kP", coefficients.p);
+        telemetry.addData("kI", coefficients.i);
+        telemetry.addData("kD", coefficients.d);
+        telemetry.addData("kF", coefficients.f);
         telemetry.addLine("");
+
         telemetry.addLine("A: START   B: STOP");
-        telemetry.addLine("D-pad Up/Down: Adjust Power");
+        telemetry.addLine("D-pad Up/Down: Adjust Velocity");
+        telemetry.addLine("D-pad Right/Left: Adjust P by 0.1");
 
         telemetry.update();
     }

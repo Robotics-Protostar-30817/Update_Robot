@@ -7,6 +7,7 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.Robot;
+import org.firstinspires.ftc.teamcode.commands.auto.AutoCommands;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.pedro.auto.DriveDiagnostics;
 import org.firstinspires.ftc.teamcode.pedro.auto.PathUtility;
@@ -36,7 +37,12 @@ import dev.nextftc.ftc.NextFTCOpMode;
 public class RedScoringNextFTCAuto_NavigationOnly  extends NextFTCOpMode {
 
     private static final String LOG_TAG = "RedScoringNextFTCNavigation";
+
+    private static final Vision.Cell.Color TARGET_COLOR = Vision.Cell.Color.RED;
+
+    private static final Vision.Cell.Location TARGET_LOCATION = Vision.Cell.Location.SCORING;
     private static final double AUTO_SECONDS = 30.0;
+    private boolean autoTerminated = false;
     private static final double PARK_RESERVE_SECONDS = 3.5;
 
     // Fixed shooting constants for scoringPose (tune after testing)
@@ -53,6 +59,7 @@ public class RedScoringNextFTCAuto_NavigationOnly  extends NextFTCOpMode {
 
     private Follower follower;
     private RedScoringPaths paths;
+    private AutoCommands autoCommands;
     private final ElapsedTime autoTimer = new ElapsedTime();
     private boolean emergencyParkTriggered = false;
     private boolean normalParkingStarted = false;
@@ -98,6 +105,9 @@ public class RedScoringNextFTCAuto_NavigationOnly  extends NextFTCOpMode {
         robot.hood.setPosition(HOOD_SHOT_POSITION);
         flywheelSpinningForShot = false;
         */
+        autoCommands = new AutoCommands(follower, vision, driveDiagnostics, autoTimer, () -> phaseStatus,
+                status -> phaseStatus = status
+        );
         telemetry.addLine("Red Scoring NextFTC Navigation Only  (Fixed Pose Mode)");
         telemetry.update();
     }
@@ -106,57 +116,62 @@ public class RedScoringNextFTCAuto_NavigationOnly  extends NextFTCOpMode {
     @Override
     public void onStartButtonPressed() {
         autoTimer.reset();
+        logTimer.reset();
         emergencyParkTriggered = false;
         normalParkingStarted = false;
+        autoTerminated = false;
 
         driveDiagnostics.log(autoTimer.seconds(), phaseStatus, "Auto Started", follower);
 
 
         new SequentialGroup(
                 // 1. Approach scoringPose while pre-spinning flywheel to SHOT_FLYWHEEL_RPM
-                new InstantCommand(() -> phaseStatus = "1. Approach + Spin Up"),
+                autoCommands.phaseCommand("1. Approach + Spin Up"),
                 new ParallelGroup(
-                        followPathCommand(paths.initialApproach)
-              //          spinUpFlywheelCommand()
+                        autoCommands.followPathCommand(paths.initialApproach),
+                        new NullCommand()//spinUpFlywheelCommand()//idle speed
                 ),
-               //new Delay(CELL_SCORABLE_SECONDS),
-                new InstantCommand(()->phaseStatus="1.5, wait for scoring cell to be scorable"),
-                waitForScoringThenShootCommand(),
-                //waitForScoringScorableCommand(CELL_SCORABLE_SECONDS),
-            //    shootFixedVolleyCommand("1. Shoot Preload"),
+                autoCommands.phaseCommand("1.5, wait for scoring cell to be scorable"),
+
+                autoCommands.waitForScoringThenShootCommand(TARGET_COLOR, TARGET_LOCATION,FEED_DURATION_SECONDS,
+                        "First Shooting with Preload", new Delay(FEED_DURATION_SECONDS)),
 
                 // 2. Drive to Flower & collect in parallel (drop flywheel to 800 RPM standby)
-                new InstantCommand(() -> phaseStatus = "2. Drive & Collect Flower"),
-             //   idleFlywheelCommand(),
+                autoCommands.phaseCommand("2. Drive & Collect Flower"),
+                    //   idleFlywheelCommand(),
                 new ParallelGroup(
-                        followPathCommand(paths.driveToFlower)
-                     //   robot.completeShooter.startCollectingCommand()
+                        autoCommands.followPathCommand(paths.driveToFlower),
+                        new NullCommand() //   robot.completeShooter.startCollectingCommand()
                 ),
                 new Delay(COLLECT_SETTLE_SECONDS),
 
                 // 3. Return to scoringPose & pre-spin flywheel during transit
-                new InstantCommand(() -> phaseStatus = "3. Return + Spin Up"),
+                autoCommands.phaseCommand("3. Return + Spin Up"),
                 new ParallelGroup(
-                        followPathCommand(paths.flowerToScoring)
+                        autoCommands.followPathCommand(paths.flowerToScoring),
+                        new NullCommand()
                       //  new SequentialGroup(
                      //           new Delay(0.5),
                        //         robot.completeShooter.stopCollectingCommand(),
                        //         spinUpFlywheelCommand()
                       //  )
                 ),
-                new Delay(CELL_SCORABLE_SECONDS),
-                //waitForScoringScorableCommand(2.5),
-              //  shootFixedVolleyCommand("3. Shoot Flower Pollen"),
 
+                //waitForScoringThenShootCommand("Second Shoot after collecting Flower Pollen"),
+                autoCommands.waitForScoringThenShootCommand(TARGET_COLOR, TARGET_LOCATION,FEED_DURATION_SECONDS,
+                        "Second Shoot after collecting Flower Pollen", new Delay(FEED_DURATION_SECONDS)),
                 // 4. Park
                 new InstantCommand(() -> {
                     phaseStatus = "4. Parking";
                     normalParkingStarted = true;
                 }),
-               // new InstantCommand(() -> phaseStatus = "4. Parking"),
               //  idleFlywheelCommand(),
-                followPathCommand(paths.scoringToPark),
-                new InstantCommand(() -> phaseStatus = "Finished")
+                //stopFlywheelCommand(),
+                autoCommands.followPathCommand(paths.scoringToPark),
+                new InstantCommand(() -> {
+                    phaseStatus = "Finished";
+                    follower.stop();
+                })
         ).schedule();
     }
 
@@ -182,6 +197,21 @@ public class RedScoringNextFTCAuto_NavigationOnly  extends NextFTCOpMode {
     */
     @Override
     public void onUpdate() {
+        if (autoTerminated) {
+            return;
+        }
+
+        if (autoTimer.seconds() >= AUTO_SECONDS) {
+            autoTerminated = true;
+            CommandManager.INSTANCE.cancelAll();
+            follower.stop();
+            driveDiagnostics.stopAllMotors();
+            phaseStatus = "AUTO TIME LIMIT";
+            telemetry.addData("Phase", phaseStatus);
+            telemetry.update();
+            return;
+        }
+
         follower.update();
 
         // Periodic logging every 0.10s (matching RedScoringAuto)
@@ -212,18 +242,27 @@ public class RedScoringNextFTCAuto_NavigationOnly  extends NextFTCOpMode {
 
             Pose current = follower.pose();
             if (current != null) {
-                followPathCommand(paths.emergencyPark(current)).schedule();
+                //followPathCommand(paths.emergencyPark(current)).schedule();
+                new SequentialGroup(
+                        autoCommands.followPathCommand(paths.emergencyPark(current)),
+                        new InstantCommand(() -> {phaseStatus = "Emergency Park Finished";
+                            follower.stop();
+                        })
+                ).schedule();
             }
         }
 
         telemetry.addData("Phase", phaseStatus);
         telemetry.addData("Time", "%.2f / %.0f s", autoTimer.seconds(), AUTO_SECONDS);
         telemetry.addData("Pose", PathUtility.formatPose(follower.pose()));
-       // telemetry.addData("Scoring Scorable", isRedScoringScorable());
+        telemetry.addData("Scoring Scorable", vision.isRedScoringScorable());
        // telemetry.addData("Flywheel Target / Actual RPM", "%.0f / %.0f",
       //          flywheelSpinningForShot ? SHOT_FLYWHEEL_RPM : IDLE_FLYWHEEL_RPM,
       //          robot.flywheel.getFlywheelRPM());
       //  telemetry.addData("Flywheel Ready", robot.flywheel.isReadyToShoot());
+        telemetry.addData("Follower Busy", follower.isBusy());
+        telemetry.addData("Follower Mode", follower.mode());
+        telemetry.addData("Remaining Time", "%.2f s", Math.max(0, AUTO_SECONDS - autoTimer.seconds()));
         telemetry.update();
     }
 
@@ -242,148 +281,4 @@ public class RedScoringNextFTCAuto_NavigationOnly  extends NextFTCOpMode {
         //  robot.vision.close();
     }
 
-    /*
-    private Command waitForScoringCommand(){
-        Command waitForScoring = new IfElseCommand(
-                ()->vision.getBestCell(Vision.Cell.Color.RED, Vision.Cell.Location.SCORING)!= null &&
-                        autoTimer.seconds() < CELL_SCORABLE_SECONDS,
-                new NullCommand() //placeholder for shooting
-
-        );
-        return waitForScoring;
-    }*/
-    /*
-    private Command spinUpFlywheelCommand() {
-        return new InstantCommand(() -> {
-            flywheelSpinningForShot = true;
-            robot.flywheel.setFlywheelRPM(SHOT_FLYWHEEL_RPM);
-        });
-    }
-*/
-    /*
-    private Command idleFlywheelCommand() {
-        return new InstantCommand(() -> {
-            flywheelSpinningForShot = false;
-            robot.flywheel.setFlywheelRPM(IDLE_FLYWHEEL_RPM);
-        });
-    }
-*/
-    private Command followPathCommand(Path path) {
-        ElapsedTime timer = new ElapsedTime();
-        return new LambdaCommand()
-                .setStart(() -> {
-                    timer.reset();
-                    driveDiagnostics.log(autoTimer.seconds(), phaseStatus, "Path Started", follower);
-                    follower.follow(path);
-                })
-                .setIsDone(() -> timer.seconds() >= 0.05 && !follower.isBusy())
-                .setStop(interrupted -> {
-                    Pose before = follower.pose();
-                    if (interrupted) follower.stop();
-                    Pose after = follower.pose();
-                    driveDiagnostics.log(autoTimer.seconds(), phaseStatus,
-                            interrupted ? "Path Interrupted" : "Path Finished", follower);
-                    driveDiagnostics.logPoseDifference(autoTimer.seconds(), phaseStatus, before, after);
-
-                });
-    }
-
-    /*
-    private boolean isRedScoringScorable() {
-        //Vision.Cell cell = robot.vision.getBestCell(Vision.Cell.Color.RED, Vision.Cell.Location.SCORING);
-        Vision.Cell cell = vision.getBestCell(Vision.Cell.Color.RED, Vision.Cell.Location.SCORING);
-        return cell != null && cell.isScorable();
-    }
-
-    private Command waitForScoringScorableCommand(double maxWaitSeconds) {
-        ElapsedTime timer = new ElapsedTime();
-        return new LambdaCommand()
-                .setStart(timer::reset)
-                .setIsDone(() -> isRedScoringScorable() || timer.seconds() >= maxWaitSeconds);
-    }*/
-    private Command waitForScoringThenShootCommand() {
-        ElapsedTime waitTimer = new ElapsedTime();
-        final boolean[] cellFound = {false};
-
-        // 1. Wait until a Red cell is in SCORING or the timeout expires
-        Command waitForCell = new LambdaCommand()
-                .setStart(() -> {
-                    waitTimer.reset();
-                    cellFound[0] = false;
-                    driveDiagnostics.log(autoTimer.seconds(), phaseStatus, "Vision Wait Started", follower);
-                })
-                .setIsDone(() -> {
-                    if (vision.getBestCell(Vision.Cell.Color.RED, Vision.Cell.Location.SCORING) != null) {
-                        cellFound[0] = true;
-                        return true;
-                    }
-                    return waitTimer.seconds() >= CELL_SCORABLE_SECONDS;
-                })
-                .setStop(interrupted -> {
-                    String event = interrupted
-                            ? "Vision Wait Interrupted"
-                            : (cellFound[0]
-                               ? String.format("Vision Cell Detected (%.2fs)", waitTimer.seconds())
-                               : String.format("Vision Wait Timed Out (%.2fs)", waitTimer.seconds()));
-                    driveDiagnostics.log(autoTimer.seconds(), phaseStatus, event, follower);
-                });
-
-        // 2. Branch using the cached detection result
-        Command shootOrSkip = new IfElseCommand(
-                () -> cellFound[0],
-                new SequentialGroup(
-                        new InstantCommand(() -> driveDiagnostics.log(autoTimer.seconds(), phaseStatus, "Shooting Preload (Placeholder)", follower)),
-                        new NullCommand() // Replace with shootFixedVolleyCommand("1. Shoot Preload") later
-                ),
-                new InstantCommand(() -> driveDiagnostics.log(autoTimer.seconds(), phaseStatus, "Skipping Shot - No Cell", follower))
-        );
-
-        return new SequentialGroup(waitForCell, shootOrSkip);
-    }
-
-
-
-    /**
-     * Waits for flywheel to reach SHOT_FLYWHEEL_RPM, opens blocker, feeds for FEED_DURATION_SECONDS,
-     * then closes blocker and stops the upper feed motor.
-     */
-    /*
-    private Command shootFixedVolleyCommand(String label) {
-        ElapsedTime stateTimer = new ElapsedTime();
-        ElapsedTime stageTimer = new ElapsedTime();
-        final int[] step = {0}; // 0 = wait for flywheel RPM, 1 = wait for blocker open, 2 = feeding
-
-        return new LambdaCommand()
-                .setStart(() -> {
-                    phaseStatus = label;
-                    stateTimer.reset();
-                    step[0] = 0;
-                    follower.stop();
-                    flywheelSpinningForShot = true;
-                    robot.flywheel.setFlywheelRPM(SHOT_FLYWHEEL_RPM);
-                })
-                .setUpdate(() -> {
-                    if (step[0] == 0) {
-                        if (robot.flywheel.isReadyToShoot()) {
-                            robot.blocker.open();
-                            stageTimer.reset();
-                            step[0] = 1;
-                        }
-                    } else if (step[0] == 1) {
-                        if (robot.blocker.isReady()
-                                && stageTimer.seconds() >= CompleteShooter.BLOCKER_OPEN_SECONDS) {
-                            robot.transfer.setFeedPower(CompleteShooter.FEED_POWER);
-                            stageTimer.reset();
-                            step[0] = 2;
-                        }
-                    }
-                })
-                .setIsDone(() -> (step[0] == 2 && stageTimer.seconds() >= FEED_DURATION_SECONDS)
-                        || stateTimer.seconds() >= 4.0)
-                .setStop(interrupted -> {
-                    robot.transfer.stopFeed();
-                    robot.blocker.close();
-                });
-    }
-     */
 }

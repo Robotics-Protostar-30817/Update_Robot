@@ -47,6 +47,7 @@ public final class Transfer implements Subsystem {
         return Math.max(-1, Math.min(1, value));
     }
 
+    public void setPower(double value){setFeedPower(value);setIntakePower(value);}
     public void setIntakePower(double value) { checkInit(); lowerPower = power(value); lower.setPower(lowerPower); }
     public void setFeedPower(double value) { checkInit(); upperPower = power(value); upper.setPower(upperPower); }
     public void stopIntake() { lowerPower = 0; if (lower != null) lower.setPower(0); }

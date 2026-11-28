@@ -14,7 +14,7 @@ public final class Blocker implements Subsystem {
 
     // PLACEHOLDERS: calibrate safe positions using ShooterCalibrationTest.
     public static double CLOSED_POSITION = 0.50;
-    public static double OPEN_POSITION = 0.60;
+    public static double OPEN_POSITION = 0.54;
     public static double SETTLE_SECONDS = 0.15;
 
     private Servo servo;

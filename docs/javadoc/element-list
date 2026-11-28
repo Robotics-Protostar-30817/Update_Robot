@@ -1,4 +1,5 @@
 org.firstinspires.ftc.teamcode
+org.firstinspires.ftc.teamcode.commands.auto
 org.firstinspires.ftc.teamcode.opmodes.auto
 org.firstinspires.ftc.teamcode.opmodes.tele
 org.firstinspires.ftc.teamcode.opmodes.test

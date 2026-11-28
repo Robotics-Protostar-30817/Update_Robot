@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.subsystems;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
+import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import dev.nextftc.core.commands.Command;
@@ -33,6 +34,7 @@ public final class Flywheel implements Subsystem {
     private double readySinceSeconds = -1.0;
     private boolean readyToShoot = false;
 
+    private boolean run_mode_default = true;
     private final ElapsedTime timer = new ElapsedTime();
 
     private Flywheel() { }
@@ -52,6 +54,19 @@ public final class Flywheel implements Subsystem {
         velocityMode = false;
         readyToShoot = false;
         readySinceSeconds = -1.0;
+    }
+
+    public void changeMode (DcMotor.RunMode mode){
+        motor.setMode(mode);
+        if (run_mode_default)
+            run_mode_default = false;
+        else
+            run_mode_default = true;
+    }
+
+    public String getRunMode (){
+        if (run_mode_default) return "With Encoder";
+        else return "Without Encoder";
     }
 
     private void requireInitialized() {
@@ -184,5 +199,18 @@ public final class Flywheel implements Subsystem {
             readySinceSeconds = -1.0;
             readyToShoot = false;
         }
+    }
+
+    public PIDFCoefficients getCoefficients() {
+        PIDFCoefficients coefficients =
+                motor.getPIDFCoefficients(
+                        DcMotor.RunMode.RUN_USING_ENCODER
+                );
+        return coefficients;
+    }
+
+    public void setCoefficients(PIDFCoefficients cof){
+        motor.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, cof);
+
     }
 }
