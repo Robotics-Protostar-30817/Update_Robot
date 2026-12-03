@@ -23,19 +23,19 @@ public final class BlueScoringPaths {
     private final PoseFactory p = PoseFactory.degrees();
 
     /** Initial robot-center pose, from the strategy sheet. */
-    public final Pose startPose = p.of(84.0, 134.0, 270.0);
+    public final Pose startPose = p.of(85.0, 136.0, 270.0);
 
     /** Common shooting pose for the Red Audience CELL. */
-    public final Pose shootPose = p.of(84.0, 124.0, 270.0);
+    public final Pose shootPose = p.of(85.0, 127.0, 270.0);
 
     /** Garden pickup pose near the lower-left corner. */
-    public final Pose gardenPose = p.of(134.0, 135.0, 90.0);
+    public final Pose gardenPose = p.of(134.0, 130.0, 90.0);
 
     /** Flower pickup pose along the left side of the field. */
-    public final Pose flowerPose = p.of(134, 95.0, 0.0) ;
+    public final Pose flowerPose = p.of(129, 96.0, 0.0) ;
 
     /** Strategy-sheet parking target. */
-    public final Pose parkPose = p.of(130.0, 47.0, 270.0);
+    public final Pose parkPose = p.of(127.0, 47.0, 270.0);
 
     public final Pose controlLegPose = p.of(130,98,0);
     public final Path initialApproach;

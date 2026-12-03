@@ -12,6 +12,19 @@ public class PathUtility {
 
     public static final String Default_Tag = "AutoPath";
 
+    public final static double PATH_MIN_TIME = 0.05;
+
+    public final static double COLLECT_MAX_TIME = 4.0;
+
+    private static final double COLLECT_SETTLE_SECONDS = 2.0;
+    public final static double AUTO_SECONDS = 30;
+
+    private static final double SIMULATED_CELL_SCORABLE = 5.0;
+
+    public final static double ANGLE_ERROR = 5.0;
+
+    public final static double HEADING_TOLERANCE = 3.0;
+
     public PathUtility(){}
 
     public interface AutoState{

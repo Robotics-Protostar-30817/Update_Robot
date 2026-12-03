@@ -58,17 +58,12 @@ loadScripts(document, 'script');</script>
 <li><a href="#field-detail" tabindex="0">Field Details</a>
 <ol class="toc-list">
 <li><a href="#INSTANCE" tabindex="0">INSTANCE</a></li>
-<li><a href="#dt" tabindex="0">dt</a></li>
-<li><a href="#odom" tabindex="0">odom</a></li>
 <li><a href="#vision" tabindex="0">vision</a></li>
 <li><a href="#flywheel" tabindex="0">flywheel</a></li>
 <li><a href="#turret" tabindex="0">turret</a></li>
-<li><a href="#hood" tabindex="0">hood</a></li>
 <li><a href="#transfer" tabindex="0">transfer</a></li>
 <li><a href="#intakeRamp" tabindex="0">intakeRamp</a></li>
 <li><a href="#blocker" tabindex="0">blocker</a></li>
-<li><a href="#autoAim" tabindex="0">autoAim</a></li>
-<li><a href="#completeShooter" tabindex="0">completeShooter</a></li>
 </ol>
 </li>
 <li><a href="#method-detail" tabindex="0">Method Details</a>
@@ -76,7 +71,9 @@ loadScripts(document, 'script');</script>
 <li><a href="#clearAutonomousEndPose()" tabindex="0">clearAutonomousEndPose()</a></li>
 <li><a href="#saveAutonomousEndPose(com.pedropathing.math.Pose)" tabindex="0">saveAutonomousEndPose(Pose)</a></li>
 <li><a href="#getAutonomousEndPose()" tabindex="0">getAutonomousEndPose()</a></li>
-<li><a href="#initShooterAndVision(com.qualcomm.robotcore.hardware.HardwareMap,org.firstinspires.ftc.robotcore.external.Telemetry,org.firstinspires.ftc.teamcode.subsystems.Vision.Cell.Color,org.firstinspires.ftc.teamcode.subsystems.Vision.Cell.Location,boolean)" tabindex="0">initShooterAndVision(HardwareMap, Telemetry, Vision.Cell.Color, Vision.Cell.Location, boolean)</a></li>
+<li><a href="#getDrivetrain()" tabindex="0">getDrivetrain()</a></li>
+<li><a href="#getOdom()" tabindex="0">getOdom()</a></li>
+<li><a href="#initShooterAndVision(com.qualcomm.robotcore.hardware.HardwareMap,org.firstinspires.ftc.robotcore.external.Telemetry,boolean)" tabindex="0">initShooterAndVision(HardwareMap, Telemetry, boolean)</a></li>
 <li><a href="#shooterAndVisionSubsystems()" tabindex="0">shooterAndVisionSubsystems()</a></li>
 </ol>
 </li>
@@ -110,23 +107,11 @@ Provides centralized access to all robot subsystems.</div>
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Field</div>
 <div class="table-header col-last">Description</div>
-<div class="col-first even-row-color"><code>final <a href="subsystems/AutoAim.html" title="class in org.firstinspires.ftc.teamcode.subsystems">AutoAim</a></code></div>
-<div class="col-second even-row-color"><code><a href="#autoAim" class="member-name-link">autoAim</a></code></div>
+<div class="col-first even-row-color"><code>final <a href="subsystems/Blocker.html" title="class in org.firstinspires.ftc.teamcode.subsystems">Blocker</a></code></div>
+<div class="col-second even-row-color"><code><a href="#blocker" class="member-name-link">blocker</a></code></div>
 <div class="col-last even-row-color">&nbsp;</div>
-<div class="col-first odd-row-color"><code>final <a href="subsystems/Blocker.html" title="class in org.firstinspires.ftc.teamcode.subsystems">Blocker</a></code></div>
-<div class="col-second odd-row-color"><code><a href="#blocker" class="member-name-link">blocker</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
-<div class="col-first even-row-color"><code>final <a href="subsystems/CompleteShooter.html" title="class in org.firstinspires.ftc.teamcode.subsystems">CompleteShooter</a></code></div>
-<div class="col-second even-row-color"><code><a href="#completeShooter" class="member-name-link">completeShooter</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
-<div class="col-first odd-row-color"><code>final <a href="subsystems/Drivetrain.html" title="class in org.firstinspires.ftc.teamcode.subsystems">Drivetrain</a></code></div>
-<div class="col-second odd-row-color"><code><a href="#dt" class="member-name-link">dt</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
-<div class="col-first even-row-color"><code>final <a href="subsystems/Flywheel.html" title="class in org.firstinspires.ftc.teamcode.subsystems">Flywheel</a></code></div>
-<div class="col-second even-row-color"><code><a href="#flywheel" class="member-name-link">flywheel</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
-<div class="col-first odd-row-color"><code>final <a href="subsystems/Hood.html" title="class in org.firstinspires.ftc.teamcode.subsystems">Hood</a></code></div>
-<div class="col-second odd-row-color"><code><a href="#hood" class="member-name-link">hood</a></code></div>
+<div class="col-first odd-row-color"><code>final <a href="subsystems/Flywheel.html" title="class in org.firstinspires.ftc.teamcode.subsystems">Flywheel</a></code></div>
+<div class="col-second odd-row-color"><code><a href="#flywheel" class="member-name-link">flywheel</a></code></div>
 <div class="col-last odd-row-color">&nbsp;</div>
 <div class="col-first even-row-color"><code>static final <a href="Robot.html" title="class in org.firstinspires.ftc.teamcode">Robot</a></code></div>
 <div class="col-second even-row-color"><code><a href="#INSTANCE" class="member-name-link">INSTANCE</a></code></div>
@@ -134,18 +119,15 @@ Provides centralized access to all robot subsystems.</div>
 <div class="col-first odd-row-color"><code>final <a href="subsystems/IntakeRamp.html" title="class in org.firstinspires.ftc.teamcode.subsystems">IntakeRamp</a></code></div>
 <div class="col-second odd-row-color"><code><a href="#intakeRamp" class="member-name-link">intakeRamp</a></code></div>
 <div class="col-last odd-row-color">&nbsp;</div>
-<div class="col-first even-row-color"><code>final <a href="subsystems/Odom.html" title="class in org.firstinspires.ftc.teamcode.subsystems">Odom</a></code></div>
-<div class="col-second even-row-color"><code><a href="#odom" class="member-name-link">odom</a></code></div>
+<div class="col-first even-row-color"><code>final <a href="subsystems/Transfer.html" title="class in org.firstinspires.ftc.teamcode.subsystems">Transfer</a></code></div>
+<div class="col-second even-row-color"><code><a href="#transfer" class="member-name-link">transfer</a></code></div>
 <div class="col-last even-row-color">&nbsp;</div>
-<div class="col-first odd-row-color"><code>final <a href="subsystems/Transfer.html" title="class in org.firstinspires.ftc.teamcode.subsystems">Transfer</a></code></div>
-<div class="col-second odd-row-color"><code><a href="#transfer" class="member-name-link">transfer</a></code></div>
+<div class="col-first odd-row-color"><code>final <a href="subsystems/Turret.html" title="class in org.firstinspires.ftc.teamcode.subsystems">Turret</a></code></div>
+<div class="col-second odd-row-color"><code><a href="#turret" class="member-name-link">turret</a></code></div>
 <div class="col-last odd-row-color">&nbsp;</div>
-<div class="col-first even-row-color"><code>final <a href="subsystems/Turret.html" title="class in org.firstinspires.ftc.teamcode.subsystems">Turret</a></code></div>
-<div class="col-second even-row-color"><code><a href="#turret" class="member-name-link">turret</a></code></div>
+<div class="col-first even-row-color"><code>final <a href="subsystems/Vision.html" title="class in org.firstinspires.ftc.teamcode.subsystems">Vision</a></code></div>
+<div class="col-second even-row-color"><code><a href="#vision" class="member-name-link">vision</a></code></div>
 <div class="col-last even-row-color">&nbsp;</div>
-<div class="col-first odd-row-color"><code>final <a href="subsystems/Vision.html" title="class in org.firstinspires.ftc.teamcode.subsystems">Vision</a></code></div>
-<div class="col-second odd-row-color"><code><a href="#vision" class="member-name-link">vision</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
 </div>
 </section>
 </li>
@@ -168,11 +150,15 @@ Provides centralized access to all robot subsystems.</div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Null means no valid Auto pose was recorded in this app process.</div>
 </div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="subsystems/Drivetrain.html" title="class in org.firstinspires.ftc.teamcode.subsystems">Drivetrain</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getDrivetrain()" class="member-name-link">getDrivetrain</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="subsystems/Odom.html" title="class in org.firstinspires.ftc.teamcode.subsystems">Odom</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getOdom()" class="member-name-link">getOdom</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#initShooterAndVision(com.qualcomm.robotcore.hardware.HardwareMap,org.firstinspires.ftc.robotcore.external.Telemetry,org.firstinspires.ftc.teamcode.subsystems.Vision.Cell.Color,org.firstinspires.ftc.teamcode.subsystems.Vision.Cell.Location,boolean)" class="member-name-link">initShooterAndVision</a><wbr>(com.qualcomm.robotcore.hardware.HardwareMap&nbsp;hardwareMap,
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#initShooterAndVision(com.qualcomm.robotcore.hardware.HardwareMap,org.firstinspires.ftc.robotcore.external.Telemetry,boolean)" class="member-name-link">initShooterAndVision</a><wbr>(com.qualcomm.robotcore.hardware.HardwareMap&nbsp;hardwareMap,
  org.firstinspires.ftc.robotcore.external.Telemetry&nbsp;telemetry,
- <a href="subsystems/Vision.Cell.Color.html" title="enum class in org.firstinspires.ftc.teamcode.subsystems">Vision.Cell.Color</a>&nbsp;alliance,
- <a href="subsystems/Vision.Cell.Location.html" title="enum class in org.firstinspires.ftc.teamcode.subsystems">Vision.Cell.Location</a>&nbsp;targetLocation,
  boolean&nbsp;useNextFtcScheduler)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Initializes Vision and all 7 shooter/intake actuators in one place.</div>
@@ -213,22 +199,6 @@ Provides centralized access to all robot subsystems.</div>
 </section>
 </li>
 <li>
-<section class="detail" id="dt">
-<h3>dt</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type"><a href="subsystems/Drivetrain.html" title="class in org.firstinspires.ftc.teamcode.subsystems">Drivetrain</a></span>&nbsp;<span class="element-name">dt</span></div>
-</div>
-</section>
-</li>
-<li>
-<section class="detail" id="odom">
-<h3>odom</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type"><a href="subsystems/Odom.html" title="class in org.firstinspires.ftc.teamcode.subsystems">Odom</a></span>&nbsp;<span class="element-name">odom</span></div>
-</div>
-</section>
-</li>
-<li>
 <section class="detail" id="vision">
 <h3>vision</h3>
 <div class="horizontal-scroll">
@@ -253,14 +223,6 @@ Provides centralized access to all robot subsystems.</div>
 </section>
 </li>
 <li>
-<section class="detail" id="hood">
-<h3>hood</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type"><a href="subsystems/Hood.html" title="class in org.firstinspires.ftc.teamcode.subsystems">Hood</a></span>&nbsp;<span class="element-name">hood</span></div>
-</div>
-</section>
-</li>
-<li>
 <section class="detail" id="transfer">
 <h3>transfer</h3>
 <div class="horizontal-scroll">
@@ -281,22 +243,6 @@ Provides centralized access to all robot subsystems.</div>
 <h3>blocker</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type"><a href="subsystems/Blocker.html" title="class in org.firstinspires.ftc.teamcode.subsystems">Blocker</a></span>&nbsp;<span class="element-name">blocker</span></div>
-</div>
-</section>
-</li>
-<li>
-<section class="detail" id="autoAim">
-<h3>autoAim</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type"><a href="subsystems/AutoAim.html" title="class in org.firstinspires.ftc.teamcode.subsystems">AutoAim</a></span>&nbsp;<span class="element-name">autoAim</span></div>
-</div>
-</section>
-</li>
-<li>
-<section class="detail" id="completeShooter">
-<h3>completeShooter</h3>
-<div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type"><a href="subsystems/CompleteShooter.html" title="class in org.firstinspires.ftc.teamcode.subsystems">CompleteShooter</a></span>&nbsp;<span class="element-name">completeShooter</span></div>
 </div>
 </section>
 </li>
@@ -335,13 +281,27 @@ Provides centralized access to all robot subsystems.</div>
 </section>
 </li>
 <li>
-<section class="detail" id="initShooterAndVision(com.qualcomm.robotcore.hardware.HardwareMap,org.firstinspires.ftc.robotcore.external.Telemetry,org.firstinspires.ftc.teamcode.subsystems.Vision.Cell.Color,org.firstinspires.ftc.teamcode.subsystems.Vision.Cell.Location,boolean)">
+<section class="detail" id="getDrivetrain()">
+<h3>getDrivetrain</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="subsystems/Drivetrain.html" title="class in org.firstinspires.ftc.teamcode.subsystems">Drivetrain</a></span>&nbsp;<span class="element-name">getDrivetrain</span>()</div>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="getOdom()">
+<h3>getOdom</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="subsystems/Odom.html" title="class in org.firstinspires.ftc.teamcode.subsystems">Odom</a></span>&nbsp;<span class="element-name">getOdom</span>()</div>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="initShooterAndVision(com.qualcomm.robotcore.hardware.HardwareMap,org.firstinspires.ftc.robotcore.external.Telemetry,boolean)">
 <h3>initShooterAndVision</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">initShooterAndVision</span><wbr><span class="parameters">(com.qualcomm.robotcore.hardware.HardwareMap&nbsp;hardwareMap,
  org.firstinspires.ftc.robotcore.external.Telemetry&nbsp;telemetry,
- <a href="subsystems/Vision.Cell.Color.html" title="enum class in org.firstinspires.ftc.teamcode.subsystems">Vision.Cell.Color</a>&nbsp;alliance,
- <a href="subsystems/Vision.Cell.Location.html" title="enum class in org.firstinspires.ftc.teamcode.subsystems">Vision.Cell.Location</a>&nbsp;targetLocation,
  boolean&nbsp;useNextFtcScheduler)</span></div>
 <div class="block">Initializes Vision and all 7 shooter/intake actuators in one place.
 Safe to call in both Autonomous (alongside Pedro Pathing) and TeleOp.</div>

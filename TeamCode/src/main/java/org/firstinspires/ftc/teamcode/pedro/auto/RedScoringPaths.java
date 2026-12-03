@@ -18,22 +18,48 @@ public final class RedScoringPaths {
 
     // Estimated image positions: left green point, green/purple junction,
     // upper green point, and upper-left purple point respectively.
-    public final Pose startPose = p.of(60.0, 130.0, 270.0);
-    public final Pose scoringPose = p.of(60.0, 114.0, 270.0);
-    public final Pose collectionPose = p.of(48.0, 122.0, 90.0);
-    public final Pose parkPose = p.of(15.0, 120.0, 180.0);
 
-    public final Path initialApproach;
-    public final Path driveToFlower;
-    public final Path flowerToScoring;
+    //for teleOp reset initial pos
+    public final static Pose red_park =PoseFactory.degrees().of(12.0, 120.0, 180.0);
+    public final Pose startPose = p.of(59, 136.0, 270.0);
+    public final Pose scoringPose = p.of(59, 127.0, 270.0);
+
+    public final Pose turningPose270 =
+            p.of(48, 120, 270);
+
+    public final Pose turningPose90 =
+            p.of(48, 120, 90);
+    //public final Pose turningPose = p.of(48, 127.0, 90);
+    public final Pose flowerPose = p.of(48.0, 129.0, 90.0);
+    public final Pose parkPose = p.of(12.0, 120.0, 180.0);
+
+    public final Path initialApproach;//from start to scoring
+    public final Path driveToTurningPoint; //from scoring to turning point
+    public final Path driveToFlower;  //from turning point to flower
+    public final Path flowerToTurningPoint; //back from flower
+    public final Path turningPointToScoring; //back to scoring
     public final Path scoringToPark;
 
     /** Constructs the four estimated strategy segments. */
     public RedScoringPaths() {
         initialApproach = straight(startPose, scoringPose);
-        driveToFlower = fixHeadingStraight(scoringPose, collectionPose);
-        flowerToScoring = fixHeadingStraight(collectionPose, scoringPose);
+
+
+        //flowerToScoring = fixHeadingStraight(flowerPose, scoringPose);
         scoringToPark = fixHeadingStraight(scoringPose, parkPose);
+
+
+        driveToTurningPoint =
+                straight(scoringPose, turningPose270);
+
+        driveToFlower =
+                straight(turningPose90, flowerPose);
+
+        flowerToTurningPoint =
+                straight(flowerPose, turningPose90);
+
+        turningPointToScoring =
+                straight(turningPose270, scoringPose);
     }
 
     /**
@@ -79,7 +105,7 @@ public final class RedScoringPaths {
             case "Initial Approach Path":
                 return fixHeadingStraight(currentPose,scoringPose);
             case "Drive to Flower":
-                return fixHeadingStraight(currentPose,collectionPose);
+                return fixHeadingStraight(currentPose,flowerPose);
             case "Flower to Scoring":
                 return fixHeadingStraight(currentPose,scoringPose);
             case "Drive to Park":

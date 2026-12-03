@@ -6,6 +6,8 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
+import org.firstinspires.ftc.teamcode.utility.FlywheelConfig;
+
 import dev.nextftc.core.commands.Command;
 import dev.nextftc.core.commands.utility.InstantCommand;
 import dev.nextftc.core.subsystems.Subsystem;
@@ -18,8 +20,8 @@ public final class Flywheel implements Subsystem {
     public static final Flywheel INSTANCE = new Flywheel();
 
     public static final double RATED_MOTOR_RPM = 6000.0;
-    public static final double TICKS_PER_REVOLUTION = 28.0; // Bare 6000-RPM motor encoder CPR
-    public static final double BELT_RATIO = 1.0;
+    //public static final double TICKS_PER_REVOLUTION = 28.0; // Bare 6000-RPM motor encoder CPR
+    //public static final double BELT_RATIO = 1.0;
 
     public static double RPM_TOLERANCE = 150.0;
     public static double READY_STABLE_SECONDS = 0.2;
@@ -30,6 +32,16 @@ public final class Flywheel implements Subsystem {
     private double velocityTolerance = 100.0;
     private boolean velocityMode;
 
+    /**
+     * control direction of flywheel motor
+     */
+    private DcMotorSimple.Direction flywheelDirection =
+            DcMotorSimple.Direction.REVERSE;
+    PIDFCoefficients coefficients = new PIDFCoefficients(
+            FlywheelConfig.kP,
+            FlywheelConfig.kI,
+            FlywheelConfig.kD,
+            FlywheelConfig.kF);
     private double targetFlywheelRPM = 0.0;
     private double readySinceSeconds = -1.0;
     private boolean readyToShoot = false;
@@ -48,6 +60,7 @@ public final class Flywheel implements Subsystem {
         motor.setDirection(DcMotorSimple.Direction.REVERSE);
         motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
         motor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        setCoefficients(coefficients);
         targetPower = 0.0;
         targetVelocity = 0.0;
         targetFlywheelRPM = 0.0;
@@ -112,7 +125,7 @@ public final class Flywheel implements Subsystem {
     public double getTicksPerRevolution() {
         requireInitialized();
         double ticks = motor.getMotorType().getTicksPerRev();
-        return (Double.isFinite(ticks) && ticks > 0.0) ? ticks : TICKS_PER_REVOLUTION;
+        return (Double.isFinite(ticks) && ticks > 0.0) ? ticks : FlywheelConfig.TICKS_PER_REV;
     }
 
     public double getMotorRPM() {
@@ -120,7 +133,7 @@ public final class Flywheel implements Subsystem {
     }
 
     public double getFlywheelRPM() {
-        return getMotorRPM() * BELT_RATIO;
+        return getMotorRPM() * FlywheelConfig.BELT_RATIO;
     }
 
     public void setMotorRPM(double rpm) {
@@ -139,7 +152,7 @@ public final class Flywheel implements Subsystem {
             readySinceSeconds = -1.0;
         }
         targetFlywheelRPM = requestedRPM;
-        setMotorRPM(requestedRPM / BELT_RATIO);
+        setMotorRPM(requestedRPM / FlywheelConfig.BELT_RATIO);
     }
 
     public double getTargetVelocity() { return targetVelocity; }
@@ -212,5 +225,29 @@ public final class Flywheel implements Subsystem {
     public void setCoefficients(PIDFCoefficients cof){
         motor.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, cof);
 
+    }
+    /**
+     * change motor direction
+     */
+    public void toggleDirection() {
+
+        // Stop the motor before changing direction
+        stop();
+
+        if (flywheelDirection == DcMotorSimple.Direction.REVERSE) {
+            flywheelDirection = DcMotorSimple.Direction.FORWARD;
+        } else {
+            flywheelDirection = DcMotorSimple.Direction.REVERSE;
+        }
+
+        motor.setDirection(flywheelDirection);
+    }
+
+    /**
+     * gets direction
+     * @return direction of motor
+     */
+    public String getDirection() {
+        return flywheelDirection.toString();
     }
 }

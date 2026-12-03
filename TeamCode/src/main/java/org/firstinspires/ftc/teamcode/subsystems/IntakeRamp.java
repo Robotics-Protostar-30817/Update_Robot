@@ -13,8 +13,8 @@ public final class IntakeRamp implements Subsystem {
     public static final IntakeRamp INSTANCE = new IntakeRamp();
 
     // PLACEHOLDERS: calibrate with linkage disconnected or via ShooterCalibrationTest.
-    public static double RAISED_POSITION = 0.50;
-    public static double LOWERED_POSITION = 0.60;
+    public static double RAISED_POSITION = 0.7;
+    public static double LOWERED_POSITION = 0.4;
     public static double SETTLE_SECONDS = 0.25;
 
     private Servo servo;
@@ -56,6 +56,7 @@ public final class IntakeRamp implements Subsystem {
         setPosition(LOWERED_POSITION);
         lowered = true;
     }
+
 
     public void raise() {
         setPosition(RAISED_POSITION);

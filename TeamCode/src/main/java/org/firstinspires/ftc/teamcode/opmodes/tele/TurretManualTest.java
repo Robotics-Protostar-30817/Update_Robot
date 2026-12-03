@@ -4,162 +4,60 @@ package org.firstinspires.ftc.teamcode.opmodes.tele;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
-
 import org.firstinspires.ftc.teamcode.subsystems.Turret;
 
-/**
- * Manual and encoder-relative position test for Turret.java.
- */
+/** Align the turret forward before INIT. All angles are relative to that position. */
 @TeleOp(name = "Turret Manual Test", group = "Test")
 public class TurretManualTest extends OpMode {
-
-    private static final String MOTOR_NAME = "turret";
-    private static final double STICK_DEADBAND = 0.10;
-
     private final Turret turret = Turret.INSTANCE;
-
-    private double manualPowerLimit = 0.10;
-    private boolean wasManual = false;
-
-    private boolean prevA, prevB, prevX, prevY;
+    private boolean lastLeft, lastRight, lastA;
+    private boolean initialized;
+    private static final double STEP_DEG = 15.0;
 
     @Override
     public void init() {
-
-        // Placeholder until actual pulley ratio is measured.
-        Turret.MOTOR_REVS_PER_TURRET_REV = 3.0;
-
-        turret.init(
-                hardwareMap.get(DcMotorEx.class, MOTOR_NAME)
-        );
-
-        turret.stop();
-
-        telemetry.addLine(
-                "Start with turret centered: startup position = 0 degrees"
-        );
-        telemetry.addLine("A: 0 | X: -15 | Y: +15 | B: stop");
-        telemetry.addLine("Left stick: manual | LB: 10% | RB: 20%");
+        initialized = false;
+        turret.init(hardwareMap.get(DcMotorEx.class, "turret"));
+        initialized = true;
+        lastLeft = lastRight = lastA = false;
+        telemetry.addLine("Forward position captured; holding 0 degrees.");
+        telemetry.addLine("A: Forward | D-pad: +/- 5 deg | B: Release hold");
         telemetry.update();
     }
 
     @Override
     public void loop() {
+        boolean left = gamepad1.dpad_left;
+        boolean right = gamepad1.dpad_right;
+        boolean a = gamepad1.a;
 
-        if (gamepad1.left_bumper) {
-            manualPowerLimit = 0.10;
-        }
-
-        if (gamepad1.right_bumper) {
-            manualPowerLimit = 0.20;
-        }
-
-        // B is a hold-to-stop override.
         if (gamepad1.b) {
-
             turret.stop();
-            wasManual = false;
-
-        } else {
-
-            double stick = gamepad1.left_stick_x;
-
-            if (Math.abs(stick) > STICK_DEADBAND) {
-
-                turret.setManualPower(
-                        stick * manualPowerLimit
-                );
-
-                wasManual = true;
-
-            } else {
-
-                // Stop manual movement on joystick release.
-                if (wasManual) {
-                    turret.stop();
-                    wasManual = false;
-                }
-
-                if (gamepad1.a && !prevA) {
-                    turret.setTargetAngle(0.0);
-                }
-
-                if (gamepad1.x && !prevX) {
-                    turret.setTargetAngle(-15.0);
-                }
-
-                if (gamepad1.y && !prevY) {
-                    turret.setTargetAngle(15.0);
-                }
-            }
+        } else if (a && !lastA) {
+            turret.holdForward();
+        } else if (left && !lastLeft) {
+            double base = turret.isPositionMode() ? turret.getTargetAngle() : turret.getAngleDegrees();
+            turret.setTargetAngle(base - STEP_DEG);
+        } else if (right && !lastRight) {
+            double base = turret.isPositionMode() ? turret.getTargetAngle() : turret.getAngleDegrees();
+            turret.setTargetAngle(base + STEP_DEG);
         }
+        lastLeft = left;
+        lastRight = right;
+        lastA = a;
 
-        turret.periodic();
-
-        telemetry.addLine("=== TURRET TEST ===");
-
-        telemetry.addData(
-                "Current angle",
-                "%.2f deg",
-                turret.getAngleDegrees()
-        );
-
-        telemetry.addData(
-                "Target angle",
-                "%.2f deg",
-                turret.getTargetAngle()
-        );
-
-        telemetry.addData(
-                "Encoder ticks",
-                turret.getEncoderTicks()
-        );
-
-        telemetry.addData(
-                "Ticks / motor rev",
-                "%.2f",
-                turret.getTicksPerMotorRevolution()
-        );
-
-        telemetry.addData(
-                "Motor revs / turret rev",
-                "%.2f",
-                Turret.MOTOR_REVS_PER_TURRET_REV
-        );
-
-        telemetry.addData(
-                "Position control",
-                turret.isPositionMode()
-        );
-
-        telemetry.addData(
-                "At target",
-                turret.isAtTarget()
-        );
-
-        telemetry.addData(
-                "Manual power limit",
-                "%.0f%%",
-                manualPowerLimit * 100.0
-        );
-
-        telemetry.addLine(
-                "Left stick: rotate | A: 0 | X: -15 | Y: +15"
-        );
-        telemetry.addLine(
-                "B: stop | LB: 10% | RB: 20%"
-        );
-
+        telemetry.addData("Holding", turret.isPositionMode());
+        telemetry.addData("Target angle", "%.1f deg", turret.getTargetAngle());
+        telemetry.addData("Actual angle", "%.1f deg", turret.getAngleDegrees());
+        telemetry.addData("Angle error", "%.1f deg", turret.getTargetAngle() - turret.getAngleDegrees());
+        telemetry.addData("Encoder ticks", turret.getEncoderTicks());
+        telemetry.addData("At target", turret.isAtTarget());
+        telemetry.addLine("A: Forward | D-pad: +/- 5 deg | B: Release hold");
         telemetry.update();
-
-        prevA = gamepad1.a;
-        prevB = gamepad1.b;
-        prevX = gamepad1.x;
-        prevY = gamepad1.y;
     }
 
     @Override
     public void stop() {
-        turret.stop();
+        if (initialized) turret.stop();
     }
 }

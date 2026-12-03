@@ -23,27 +23,34 @@ public final class RedAudiencePaths {
     private final PoseFactory p = PoseFactory.degrees();
 
     /** Initial robot-center pose, from the strategy sheet. */
-    public final Pose startPose = p.of(60.0, 10.0, 90.0);
+    public final Pose startPose = p.of(58.25, 8.0, 90.0);
 
     /** Common shooting pose for the Red Audience CELL. */
-    public final Pose shootPose = p.of(60.0, 30.0, 90.0);
-
+    public final Pose shootPose = p.of(58.25, 17.0, 90.0);
+    public final Pose shootPose_close = p.of(58.25,24, 90);
     /** Garden pickup pose near the lower-left corner. */
-    public final Pose gardenPose = p.of(17.0, 14.0, 269.8);
+    public final Pose gardenPose = p.of(10.0, 14.0, 269.8);
 
     /** Flower pickup pose along the left side of the field. */
-    public final Pose flowerPose = p.of(17, 48.0, 180.0) ;
+    public final Pose flowerPose = p.of(15, 48.0, 180.0) ;
 
     /** Strategy-sheet parking target. */
-    public final Pose parkPose = p.of(17.0, 97.0, 135.0);
+    public final Pose parkPose = p.of(12.0, 97.0, 90.0);
 
     public final Pose controlLegPose = p.of(20,30,0);
     public final Path initialApproach;
+    public final Path initialApproach_close;
     public final Path driveToGarden;
+    public final Path driveToGarden_close;
     public final Path gardenToAudience;
+    public final Path gardenToAudience_close;
     public final Path driveToFlower;
+    public final Path driveToFlower_close;
     public final Path flowerToAudience;
+    public final Path flowerToAudience_close;
     public final Path driveToPark;
+
+    public final Path driveToPark_close;
 
     /** Builds the six routes once, before autonomous begins. */
     public RedAudiencePaths() {
@@ -58,6 +65,18 @@ public final class RedAudiencePaths {
         flowerToAudience = fixHeadingStraight(flowerPose,shootPose);
         //driveToPark = straight(shootPose, parkPose);
         driveToPark = curve(shootPose,controlLegPose,parkPose);
+
+        initialApproach_close = straight(startPose, shootPose_close);
+        //driveToGarden = straight(shootPose, gardenPose);
+        driveToGarden_close = fixHeadingStraight(shootPose_close,gardenPose);
+        //gardenToAudience = straight(gardenPose, shootPose);
+        gardenToAudience_close = fixHeadingStraight(gardenPose,shootPose_close);
+        //driveToFlower = straight(shootPose, flowerPose);
+        driveToFlower_close = fixHeadingStraight(shootPose_close,flowerPose);
+        ///flowerToAudience = straight(flowerPose, shootPose);
+        flowerToAudience_close = fixHeadingStraight(flowerPose,shootPose_close);
+        //driveToPark = straight(shootPose, parkPose);
+        driveToPark_close = curve(shootPose_close,controlLegPose,parkPose);
     }
 
 

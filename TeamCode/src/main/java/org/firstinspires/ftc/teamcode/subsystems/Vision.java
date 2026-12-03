@@ -170,7 +170,7 @@ public class Vision implements Subsystem {
         //    visionPortal.close();
         //}
         close();
-        whiteBalanceConfigured = false;
+        //whiteBalanceConfigured = false;
 
         Position cameraPosition = new Position(
                 DistanceUnit.INCH,
@@ -195,7 +195,7 @@ public class Vision implements Subsystem {
                 .setCameraPose(cameraPosition, cameraAngles)
                 .build();
 
-        WebcamName webcam = hardwareMap.get(WebcamName.class, "Webcam1");
+        WebcamName webcam = hardwareMap.get(WebcamName.class, "Webcam2");
         visionPortal = new VisionPortal.Builder()
                 .setCamera(webcam)
                 .setCameraResolution(new Size(CAMERA_WIDTH, CAMERA_HEIGHT))
@@ -231,9 +231,9 @@ public class Vision implements Subsystem {
             clearCachedDetections();
             return;
         }
-        if(!whiteBalanceConfigured){
-            applyWhiteBalance();
-        }
+        //if(!whiteBalanceConfigured){
+        //    applyWhiteBalance();
+        //}
         cachedDetections = aprilTag.getDetections();
         updateScorableCells();
 

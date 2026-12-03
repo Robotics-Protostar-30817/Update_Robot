@@ -14,10 +14,10 @@ import org.firstinspires.ftc.teamcode.subsystems.Transfer;
 @TeleOp(name = "Continuous Shooting Test PIDF Tuning", group = "Test")
 public final class ContinuousShootingPIDF extends OpMode {
     private static final double INITIAL_VELOCITY = 1300;//ticks per second
-    private static final double MIN_VELOCITY = 1000;
+    private static final double MIN_VELOCITY = 800;
     // Provisional test ceiling: verify mechanical rating before increasing.
     private static final double MAX_VELOCITY = 2500;
-    private static final double VELOCITY_STEP = 50;
+    private static final double VELOCITY_STEP = 25;
     private static final double TOLERANCE = 25;
 
     private static final double STABLE_SECONDS = 0.20;
@@ -36,19 +36,22 @@ public final class ContinuousShootingPIDF extends OpMode {
     private State state = State.STOPPED;
     private double verror=0;
     private double selectedP;
-    private double Default_F = 11.7;
+    private double selectedF;
     private double p_step = 0.005;
+    private double f_step = 0.01;
     private final double MAX_P = 15;
     private final double Default_P=10;
     private final double Default_I =3;
     private final double Default_D =0;
+    private double Default_F = 11.7;
+    private boolean DorF=true;
     private double target = INITIAL_VELOCITY, stableSince = -1;
     private double lastDuration = Double.NaN, lastTarget = Double.NaN;
     private double before = Double.NaN, minimum = Double.NaN, end = Double.NaN;
     private String result = "No test yet", status = "Stopped";
     //private boolean pA, pX, pY, pUp, pDown;
 
-    private PIDFCoefficients coefficients = Flywheel.INSTANCE.getCoefficients();
+   //private PIDFCoefficients coefficients = Flywheel.INSTANCE.getCoefficients();
 
     @Override public void init() {
         flywheel.init(hardwareMap.get(DcMotorEx.class, "flywheel"));
@@ -58,7 +61,8 @@ public final class ContinuousShootingPIDF extends OpMode {
         blocker.init(hardwareMap.get(Servo.class, "blocker"));
         //coefficients = Flywheel.INSTANCE.getCoefficients();
         selectedP= Default_P;
-        flywheel.setCoefficients(new PIDFCoefficients(selectedP,Default_I, Default_D, Default_F));
+        selectedF = Default_F;
+        flywheel.setCoefficients(new PIDFCoefficients(selectedP,Default_I, Default_D, selectedF));
         telemetry.addLine("Verify safe speed, feed direction and blocker clearance.");
         telemetry.update();
     }
@@ -103,17 +107,32 @@ public final class ContinuousShootingPIDF extends OpMode {
                 double old = target;
                 if (gamepad1.dpadUpWasPressed()) target = Math.min(MAX_VELOCITY, target + VELOCITY_STEP);
                 if (gamepad1.dpadDownWasPressed()) target = Math.max(MIN_VELOCITY, target - VELOCITY_STEP);
-                if (gamepad1.dpadRightWasPressed()) {
-                    double step = Math.max(0.01, Math.abs(selectedP) * p_step);
-                    selectedP = Math.min(MAX_P, selectedP+step);
+                if (gamepad1.leftStickButtonWasPressed()) {
+                    DorF = !DorF;
                 }
-                if (gamepad1.dpadLeftWasPressed()){
-                    double step = Math.min(0.01, Math.abs(selectedP)*p_step);
-                    selectedP = Math.min(Default_P, selectedP-step);
+                if (DorF) {
+                    if (gamepad1.dpadRightWasPressed()) {
+                        double step = Math.max(0.1, Math.abs(selectedP) * p_step);
+                        selectedP = Math.min(MAX_P, selectedP + step);
+                    }
+                    if (gamepad1.dpadLeftWasPressed()) {
+                        double step = Math.min(0.01, Math.abs(selectedP) * p_step);
+                        selectedP = Math.min(Default_P, selectedP - step);
+                    }
+                }else{
+                    if (gamepad1.dpadRightWasPressed()) {
+                        //double step = Math.max(0.01, Math.abs(selectedP) * p_step);
+                        selectedF = Math.min(16, selectedF+f_step);
+                    }
+                    if (gamepad1.dpadLeftWasPressed()) {
+                        //double step = Math.min(0.01, Math.abs(selectedP) * p_step);
+                        selectedF = Math.min(9, selectedF- f_step);
+                    }
                 }
                 if (gamepad1.aWasPressed() && state == State.STOPPED) {
                    // transfer.setPower(SlOW_POWER);
-                    flywheel.setCoefficients(new PIDFCoefficients(selectedP,Default_I, Default_D,Default_F));
+                    stageTimer.reset();
+                    flywheel.setCoefficients(new PIDFCoefficients(selectedP,Default_I, Default_D,selectedF));
                     flywheel.setVelocity(target);
                     state = State.SPINNING;
                     stableSince = -1;
@@ -174,6 +193,7 @@ public final class ContinuousShootingPIDF extends OpMode {
         PIDFCoefficients coefficients = Flywheel.INSTANCE.getCoefficients();
         telemetry.addData("State", state);
         telemetry.addData("Status", status);
+        telemetry.addData("Time","%.2f",stageTimer.seconds());
         telemetry.addData("Target / actual ticks/sec", "%.0f / %.1f", target, flywheel.getVelocity());
         telemetry.addData("Blocker", blocker.isOpen() ? "OPEN" : "CLOSED");
         telemetry.addData("Upper feed power", transfer.getFeedPower());
@@ -181,6 +201,7 @@ public final class ContinuousShootingPIDF extends OpMode {
         telemetry.addData("Last result", result);
         telemetry.addData("Test target (ticks/sec)", lastTarget);
         telemetry.addData("Target P","%.3f", selectedP);
+        telemetry.addData("Target F", "%.3f",selectedF);
         telemetry.addData("Last feed duration (s)", "%.3f", lastDuration);
         telemetry.addData("Before / minimum / end", "%.1f / %.1f / %.1f", before, minimum, end);
         telemetry.addData("Maximum observed drop (ticks/sec)", "%.1f", before - minimum);
@@ -189,6 +210,7 @@ public final class ContinuousShootingPIDF extends OpMode {
         telemetry.addData("kD", coefficients.d);
         telemetry.addData("kF", coefficients.f);
         telemetry.addLine("");
+        telemetry.addData("DorF",DorF);
         telemetry.addLine("A spin | X shoot | Y finish | B stop all");
         telemetry.addLine("D-pad up/down: +/-25 ticks/sec (outside shooting)");
         telemetry.update();

@@ -42,16 +42,16 @@ public class VisionTest extends OpMode {
         */
 
         for (AprilTagDetection detection:
-                    Robot.INSTANCE.vision.getDetections()){
+                Robot.INSTANCE.vision.getDetections()){
             if (!(detection instanceof AprilTagClusterDetection)) continue;
             AprilTagClusterDetection cluster = (AprilTagClusterDetection) detection;
             //if (cluster.metadata.name.toUpperCase(Locale.ROOT).contains("RED")) {
             telemetry.addData("Name",cluster.metadata.name);
             telemetry.addData("Raw Detection", "%.1f, %.1f, %.1f",
-                        cluster.ftcPose.x, cluster.ftcPose.y, cluster.ftcPose.z);
+                    cluster.ftcPose.x, cluster.ftcPose.y, cluster.ftcPose.z);
             double transformed[] = Vision.cameraToRobotCenter(cluster.ftcPose);
             telemetry.addData("Transformed", "%.1f, %.1f, %.1f",
-                        transformed[0], transformed[1], transformed[2]);
+                    transformed[0], transformed[1], transformed[2]);
             //}
 
         }

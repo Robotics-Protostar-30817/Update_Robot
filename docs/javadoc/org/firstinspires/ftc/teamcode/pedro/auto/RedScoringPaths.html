@@ -58,13 +58,18 @@ loadScripts(document, 'script');</script>
 <li><a href="#method-summary" tabindex="0">Method Summary</a></li>
 <li><a href="#field-detail" tabindex="0">Field Details</a>
 <ol class="toc-list">
+<li><a href="#red_park" tabindex="0">red_park</a></li>
 <li><a href="#startPose" tabindex="0">startPose</a></li>
 <li><a href="#scoringPose" tabindex="0">scoringPose</a></li>
-<li><a href="#collectionPose" tabindex="0">collectionPose</a></li>
+<li><a href="#turningPose270" tabindex="0">turningPose270</a></li>
+<li><a href="#turningPose90" tabindex="0">turningPose90</a></li>
+<li><a href="#flowerPose" tabindex="0">flowerPose</a></li>
 <li><a href="#parkPose" tabindex="0">parkPose</a></li>
 <li><a href="#initialApproach" tabindex="0">initialApproach</a></li>
+<li><a href="#driveToTurningPoint" tabindex="0">driveToTurningPoint</a></li>
 <li><a href="#driveToFlower" tabindex="0">driveToFlower</a></li>
-<li><a href="#flowerToScoring" tabindex="0">flowerToScoring</a></li>
+<li><a href="#flowerToTurningPoint" tabindex="0">flowerToTurningPoint</a></li>
+<li><a href="#turningPointToScoring" tabindex="0">turningPointToScoring</a></li>
 <li><a href="#scoringToPark" tabindex="0">scoringToPark</a></li>
 </ol>
 </li>
@@ -114,20 +119,26 @@ The diagonal parking segment has not been collision-clearance certified.</div>
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Field</div>
 <div class="table-header col-last">Description</div>
-<div class="col-first even-row-color"><code>final com.pedropathing.math.Pose</code></div>
-<div class="col-second even-row-color"><code><a href="#collectionPose" class="member-name-link">collectionPose</a></code></div>
+<div class="col-first even-row-color"><code>final com.pedropathing.paths.Path</code></div>
+<div class="col-second even-row-color"><code><a href="#driveToFlower" class="member-name-link">driveToFlower</a></code></div>
 <div class="col-last even-row-color">&nbsp;</div>
 <div class="col-first odd-row-color"><code>final com.pedropathing.paths.Path</code></div>
-<div class="col-second odd-row-color"><code><a href="#driveToFlower" class="member-name-link">driveToFlower</a></code></div>
+<div class="col-second odd-row-color"><code><a href="#driveToTurningPoint" class="member-name-link">driveToTurningPoint</a></code></div>
+<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-first even-row-color"><code>final com.pedropathing.math.Pose</code></div>
+<div class="col-second even-row-color"><code><a href="#flowerPose" class="member-name-link">flowerPose</a></code></div>
+<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-first odd-row-color"><code>final com.pedropathing.paths.Path</code></div>
+<div class="col-second odd-row-color"><code><a href="#flowerToTurningPoint" class="member-name-link">flowerToTurningPoint</a></code></div>
 <div class="col-last odd-row-color">&nbsp;</div>
 <div class="col-first even-row-color"><code>final com.pedropathing.paths.Path</code></div>
-<div class="col-second even-row-color"><code><a href="#flowerToScoring" class="member-name-link">flowerToScoring</a></code></div>
+<div class="col-second even-row-color"><code><a href="#initialApproach" class="member-name-link">initialApproach</a></code></div>
 <div class="col-last even-row-color">&nbsp;</div>
-<div class="col-first odd-row-color"><code>final com.pedropathing.paths.Path</code></div>
-<div class="col-second odd-row-color"><code><a href="#initialApproach" class="member-name-link">initialApproach</a></code></div>
+<div class="col-first odd-row-color"><code>final com.pedropathing.math.Pose</code></div>
+<div class="col-second odd-row-color"><code><a href="#parkPose" class="member-name-link">parkPose</a></code></div>
 <div class="col-last odd-row-color">&nbsp;</div>
-<div class="col-first even-row-color"><code>final com.pedropathing.math.Pose</code></div>
-<div class="col-second even-row-color"><code><a href="#parkPose" class="member-name-link">parkPose</a></code></div>
+<div class="col-first even-row-color"><code>static final com.pedropathing.math.Pose</code></div>
+<div class="col-second even-row-color"><code><a href="#red_park" class="member-name-link">red_park</a></code></div>
 <div class="col-last even-row-color">&nbsp;</div>
 <div class="col-first odd-row-color"><code>final com.pedropathing.math.Pose</code></div>
 <div class="col-second odd-row-color"><code><a href="#scoringPose" class="member-name-link">scoringPose</a></code></div>
@@ -138,6 +149,15 @@ The diagonal parking segment has not been collision-clearance certified.</div>
 <div class="col-first odd-row-color"><code>final com.pedropathing.math.Pose</code></div>
 <div class="col-second odd-row-color"><code><a href="#startPose" class="member-name-link">startPose</a></code></div>
 <div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-first even-row-color"><code>final com.pedropathing.paths.Path</code></div>
+<div class="col-second even-row-color"><code><a href="#turningPointToScoring" class="member-name-link">turningPointToScoring</a></code></div>
+<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-first odd-row-color"><code>final com.pedropathing.math.Pose</code></div>
+<div class="col-second odd-row-color"><code><a href="#turningPose270" class="member-name-link">turningPose270</a></code></div>
+<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-first even-row-color"><code>final com.pedropathing.math.Pose</code></div>
+<div class="col-second even-row-color"><code><a href="#turningPose90" class="member-name-link">turningPose90</a></code></div>
+<div class="col-last even-row-color">&nbsp;</div>
 </div>
 </section>
 </li>
@@ -201,6 +221,14 @@ The diagonal parking segment has not been collision-clearance certified.</div>
 <h2>Field Details</h2>
 <ul class="member-list">
 <li>
+<section class="detail" id="red_park">
+<h3>red_park</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">com.pedropathing.math.Pose</span>&nbsp;<span class="element-name">red_park</span></div>
+</div>
+</section>
+</li>
+<li>
 <section class="detail" id="startPose">
 <h3>startPose</h3>
 <div class="horizontal-scroll">
@@ -217,10 +245,26 @@ The diagonal parking segment has not been collision-clearance certified.</div>
 </section>
 </li>
 <li>
-<section class="detail" id="collectionPose">
-<h3>collectionPose</h3>
+<section class="detail" id="turningPose270">
+<h3>turningPose270</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">com.pedropathing.math.Pose</span>&nbsp;<span class="element-name">collectionPose</span></div>
+<div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">com.pedropathing.math.Pose</span>&nbsp;<span class="element-name">turningPose270</span></div>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="turningPose90">
+<h3>turningPose90</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">com.pedropathing.math.Pose</span>&nbsp;<span class="element-name">turningPose90</span></div>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="flowerPose">
+<h3>flowerPose</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">com.pedropathing.math.Pose</span>&nbsp;<span class="element-name">flowerPose</span></div>
 </div>
 </section>
 </li>
@@ -241,6 +285,14 @@ The diagonal parking segment has not been collision-clearance certified.</div>
 </section>
 </li>
 <li>
+<section class="detail" id="driveToTurningPoint">
+<h3>driveToTurningPoint</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">com.pedropathing.paths.Path</span>&nbsp;<span class="element-name">driveToTurningPoint</span></div>
+</div>
+</section>
+</li>
+<li>
 <section class="detail" id="driveToFlower">
 <h3>driveToFlower</h3>
 <div class="horizontal-scroll">
@@ -249,10 +301,18 @@ The diagonal parking segment has not been collision-clearance certified.</div>
 </section>
 </li>
 <li>
-<section class="detail" id="flowerToScoring">
-<h3>flowerToScoring</h3>
+<section class="detail" id="flowerToTurningPoint">
+<h3>flowerToTurningPoint</h3>
 <div class="horizontal-scroll">
-<div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">com.pedropathing.paths.Path</span>&nbsp;<span class="element-name">flowerToScoring</span></div>
+<div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">com.pedropathing.paths.Path</span>&nbsp;<span class="element-name">flowerToTurningPoint</span></div>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="turningPointToScoring">
+<h3>turningPointToScoring</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">com.pedropathing.paths.Path</span>&nbsp;<span class="element-name">turningPointToScoring</span></div>
 </div>
 </section>
 </li>

@@ -4,144 +4,69 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.util.Range;
-
+import dev.nextftc.core.subsystems.Subsystem;
 import dev.nextftc.core.commands.Command;
 import dev.nextftc.core.commands.utility.InstantCommand;
-import dev.nextftc.core.subsystems.Subsystem;
 
-/**
- * Encoder-relative turret positioning supporting either a 1150-RPM or 435-RPM goBILDA motor.
- */
+/** Encoder-relative position hold. Align turret forward before INIT. */
 public final class Turret implements Subsystem {
     public static final Turret INSTANCE = new Turret();
-
-    public enum MotorOption {
-        RPM_1150(1150.0, 145.1),
-        RPM_435(435.0, 384.5);
-
-        public final double ratedRpm;
-        public final double defaultTicksPerRev;
-
-        MotorOption(double ratedRpm, double defaultTicksPerRev) {
-            this.ratedRpm = ratedRpm;
-            this.defaultTicksPerRev = defaultTicksPerRev;
-        }
-    }
-
-    public static MotorOption MOTOR_OPTION = MotorOption.RPM_435;
-    public static double MOTOR_REVS_PER_TURRET_REV = 1.0; // External gear/belt ratio
-    public static double MIN_ANGLE_DEG = -30.0;
-    public static double MAX_ANGLE_DEG = 30.0;
-    public static double MAX_POWER = 0.25;
-    public static double KP = 0.012;  // Proportional gain (power per degree)
-    public static double KD = 0.0008; // Derivative damping (power per deg/sec)
+    public static final double TICKS_PER_MOTOR_REV = 384.5;
+    public static double MOTOR_REVS_PER_TURRET_REV = 124/20.0;
+    public static double MIN_ANGLE_DEG = -90.0;
+    public static double MAX_ANGLE_DEG = 90.0;
+    public static double MAX_POWER = 0.8;
     public static double ANGLE_TOLERANCE_DEG = 1.5;
-
     private DcMotorEx motor;
     private int zeroTicks;
     private double targetAngleDeg;
-    private boolean positionMode;
-    private double manualPower;
-
+    private boolean holding;
     private Turret() {}
 
     public void init(DcMotorEx turretMotor) {
-        if (turretMotor == null) throw new IllegalArgumentException("Turret motor cannot be null");
         motor = turretMotor;
+        motor.setPower(0);
         motor.setDirection(DcMotorSimple.Direction.FORWARD);
         motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        motor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        motor.setPower(0);
-        resetZero();
-    }
-
-    /** Sets the current physical turret angle as 0.0 degrees. */
-    public void resetZero() {
-        requireInitialized();
+        holdForward();
         zeroTicks = motor.getCurrentPosition();
-        targetAngleDeg = 0.0;
-        manualPower = 0.0;
-        positionMode = false;
+        //holdForward();
     }
 
-    private void requireInitialized() {
-        if (motor == null) throw new IllegalStateException("Turret.init() not called");
-    }
-
-    public double getTicksPerMotorRevolution() {
-        requireInitialized();
-        double ticks = motor.getMotorType().getTicksPerRev();
-        return (Double.isFinite(ticks) && ticks > 0.0) ? ticks : MOTOR_OPTION.defaultTicksPerRev;
-    }
-
-    public double getTicksPerTurretDegree() {
-        return (getTicksPerMotorRevolution() * MOTOR_REVS_PER_TURRET_REV) / 360.0;
-    }
-
-    public double getAngleDegrees() {
-        requireInitialized();
-        return (motor.getCurrentPosition() - zeroTicks) / getTicksPerTurretDegree();
-    }
-
-    public double getAngularVelocityDegPerSec() {
-        requireInitialized();
-        return motor.getVelocity() / getTicksPerTurretDegree();
-    }
-
-    public int getEncoderTicks() {
-        requireInitialized();
-        return motor.getCurrentPosition();
-    }
+    public void holdForward() { setTargetAngle(0.0); }
 
     public void setTargetAngle(double degrees) {
-        requireInitialized();
+        if (motor == null) throw new IllegalStateException("Turret not initialized");
+        if (!Double.isFinite(degrees)) throw new IllegalArgumentException("Invalid angle");
         targetAngleDeg = Range.clip(degrees, MIN_ANGLE_DEG, MAX_ANGLE_DEG);
-        positionMode = true;
-        manualPower = 0;
+        motor.setTargetPosition(zeroTicks + (int) Math.round(targetAngleDeg * getTicksPerTurretDegree()));
+        motor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+        motor.setPower(MAX_POWER);
+        holding = true;
     }
 
+    public double getTicksPerMotorRevolution() { return TICKS_PER_MOTOR_REV; }
+    public double getTicksPerTurretDegree() {
+        return TICKS_PER_MOTOR_REV * MOTOR_REVS_PER_TURRET_REV / 360.0;
+    }
+    public int getEncoderTicks() { return motor.getCurrentPosition(); }
+    public double getAngleDegrees() {
+        return (getEncoderTicks() - zeroTicks) / getTicksPerTurretDegree();
+    }
+    public double getAngularVelocityDegPerSec() {
+        return motor.getVelocity() / getTicksPerTurretDegree();
+    }
     public double getTargetAngle() { return targetAngleDeg; }
-
+    public boolean isPositionMode() { return holding; }
     public boolean isAtTarget() {
-        return positionMode && Math.abs(targetAngleDeg - getAngleDegrees()) <= ANGLE_TOLERANCE_DEG;
+        return holding && Math.abs(getAngleDegrees() - targetAngleDeg) <= ANGLE_TOLERANCE_DEG;
     }
-
-    public void setManualPower(double power) {
-        requireInitialized();
-        positionMode = false;
-        manualPower = Range.clip(power, -MAX_POWER, MAX_POWER);
-    }
-
-    public void stop() {
-        if (motor != null) motor.setPower(0);
-        manualPower = 0;
-        positionMode = false;
-    }
-
-    public boolean isPositionMode() { return positionMode; }
-
     public Command setTargetAngleCommand(double degrees) {
         return new InstantCommand(() -> setTargetAngle(degrees));
     }
-
-    @Override
-    public void periodic() {
-        if (motor == null) return;
-        double angle = getAngleDegrees();
-        double power;
-        if (positionMode) {
-            double error = targetAngleDeg - angle;
-            if (Math.abs(error) <= ANGLE_TOLERANCE_DEG) {
-                power = 0.0;
-            } else {
-                double velDegPerSec = getAngularVelocityDegPerSec();
-                power = Range.clip((KP * error) - (KD * velDegPerSec), -MAX_POWER, MAX_POWER);
-            }
-        } else {
-            power = manualPower;
-        }
-        if (angle <= MIN_ANGLE_DEG && power < 0) power = 0;
-        if (angle >= MAX_ANGLE_DEG && power > 0) power = 0;
-        motor.setPower(power);
+    public void stop() {
+        holding = false;
+        if (motor != null) motor.setPower(0);
     }
+    @Override public void periodic() { /* Position control is handled by the motor controller. */ }
 }
