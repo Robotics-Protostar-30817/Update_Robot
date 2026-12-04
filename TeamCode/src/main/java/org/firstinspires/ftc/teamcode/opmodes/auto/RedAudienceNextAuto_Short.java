@@ -1,7 +1,7 @@
 package org.firstinspires.ftc.teamcode.opmodes.auto;
 
 import static com.pedropathing.ivy.Scheduler.schedule;
-import static org.firstinspires.ftc.teamcode.utility.ShootingConfig.autoShooting;
+import static org.firstinspires.ftc.teamcode.utility.ShootingConfig.autoShooting_1075;
 import static org.firstinspires.ftc.teamcode.utility.ShootingConfig.close_autoShooting;
 
 import com.pedropathing.follower.Follower;
@@ -92,7 +92,7 @@ public class RedAudienceNextAuto_Short extends NextFTCOpMode {
         );
 
         // Lock turret at center and set fixed hood angle for shootPose
-        robot.turret.holdForward();
+        robot.turret.disableRotation();
         //robot.hood.setPosition(HOOD_SHOT_POSITION);
         flywheelSpinningForShot = false;
         autoCommands = new AutoCommands( follower, //driveDiagnostics,
@@ -125,8 +125,8 @@ public class RedAudienceNextAuto_Short extends NextFTCOpMode {
                 //2. Shot directly since RedAudience Cell is available.
                 autoCommands.phaseCommand("2. Shot Pre-load"),
                 autoCommands.shootContinuousCommandAuto(robot, "First shoot",
-                        //close_autoShooting,//
-                        autoShooting,
+                        close_autoShooting,//
+                       // autoShooting_1075,
                         val->flywheelSpinningForShot=val),
                 // 3. Drive to Flower & collect
                 autoCommands.phaseCommand("3. Drive & Collect Flower"),
@@ -282,7 +282,21 @@ public class RedAudienceNextAuto_Short extends NextFTCOpMode {
                 driveDiagnostics.stopAllMotors();
             }
         }
+/*
+        telemetry.addData("Turret Mode",
+                robot.turret.getRunMode());
 
+        telemetry.addData("Turret Power",
+                robot.turret.getMotorPower());
+
+        telemetry.addData("Turret Angle",
+                "%.3f", robot.turret.getAngleDegrees());
+
+        telemetry.addData("Turret Encoder",
+                robot.turret.getEncoderTicks());
+
+        telemetry.addData("Turret Holding",
+                robot.turret.isPositionMode());*/
         telemetry.addData("Phase", phaseStatus);
         telemetry.addData("Time", "%.2f / %.0f s", autoTimer.seconds(), PathUtility.AUTO_SECONDS);
         telemetry.addData("Pose", PathUtility.formatPose(follower.pose()));

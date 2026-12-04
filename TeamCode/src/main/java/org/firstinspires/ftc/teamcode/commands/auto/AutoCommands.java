@@ -419,7 +419,7 @@ public class AutoCommands {
                     follower.stop();
                     robot.transfer.stop();
                     robot.blocker.close();
-
+                    robot.turret.setTargetAngle(0);
                     inBand[0] = false;
                     feeding[0] = false;
                     //   invalidVelocity[0] = false;
@@ -437,9 +437,12 @@ public class AutoCommands {
                     }
 
                     double actual = robot.flywheel.getVelocity();
-                    double error = Math.abs(actual - targetVelocity);
-                    if (!Double.isFinite(actual)
-                            || error > errorTolerance) {
+                    //double error = Math.abs(actual - targetVelocity);
+                    double error = actual-targetVelocity;
+                    boolean notReady = (error<0 && Math.abs(error)>errorTolerance)? true:false;
+                   // if (!Double.isFinite(actual)
+                     //       || error > errorTolerance) {
+                    if (!Double.isFinite(actual) ||notReady){
                         inBand[0] = false;
                       //  Log.i("SHOOT_DEBUG", String.format(
                      //////           "Outside Band: target=%.1f actual=%.1f error=%.1f",

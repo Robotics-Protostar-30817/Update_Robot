@@ -93,7 +93,7 @@ public class RedAudienceAuto_Full_Close extends NextFTCOpMode {
         );
 
         // Lock turret at center and set fixed hood angle for shootPose
-        robot.turret.holdForward();
+        robot.turret.disableRotation();
         //robot.hood.setPosition(HOOD_SHOT_POSITION);
         flywheelSpinningForShot = false;
         autoCommands = new AutoCommands( follower, //driveDiagnostics,
@@ -137,9 +137,18 @@ public class RedAudienceAuto_Full_Close extends NextFTCOpMode {
                         autoCommands.lowerRampCommand(robot,"Lower the intakeRamp also")
                 ),
                 new ParallelGroup(
-                        autoCommands.manualDriveCommand(
-                                "Push Toward Flower",
-                                0.30, 0.0, 0.0, PathUtility.COLLECT_MAX_TIME),
+                        //autoCommands.manualDriveCommand(
+                          //      "Push Toward Flower",
+                            //    0.30, 0.0, 0.0, PathUtility.COLLECT_MAX_TIME),
+                        new SequentialGroup(
+                                autoCommands.manualDriveCommand(
+                                        "Forward and Left",
+                                        0.30, 0.2, 0, 1),
+
+                                autoCommands.manualDriveCommand(
+                                        "Forward and Right",
+                                        0.30, -0.2, 0, 1)
+                        ),
                         autoCommands.intakeCommand(robot, "Collect Pollens", 1.0,
                                 PathUtility.COLLECT_MAX_TIME)
                 ),

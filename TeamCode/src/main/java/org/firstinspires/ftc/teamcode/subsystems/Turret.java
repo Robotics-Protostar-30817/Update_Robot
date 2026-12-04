@@ -23,18 +23,60 @@ public final class Turret implements Subsystem {
     private boolean holding;
     private Turret() {}
 
+    /*
     public void init(DcMotorEx turretMotor) {
         motor = turretMotor;
+        //holdForward();
         motor.setPower(0);
         motor.setDirection(DcMotorSimple.Direction.FORWARD);
         motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        holdForward();
+        motor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        motor.setTargetPosition(0);
+        motor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+        //holdForward();
         zeroTicks = motor.getCurrentPosition();
         //holdForward();
+    }*/
+
+    public void init(DcMotorEx turretMotor) {
+            motor = turretMotor;
+
+            // Disable any previous powered movement.
+            motor.setPower(0.0);
+            motor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+
+            // Configure hardware.
+            motor.setDirection(DcMotorSimple.Direction.FORWARD);
+            motor.setZeroPowerBehavior(
+                    DcMotor.ZeroPowerBehavior.BRAKE);
+
+            // Establish relative encoder zero.
+            zeroTicks = motor.getCurrentPosition();
+
+            // Clear previous position target.
+            motor.setTargetPosition(zeroTicks);
+
+            targetAngleDeg = 0.0;
+            holding = false;
+
+            motor.setPower(0.0);
+
+    }
+
+    public void disableRotation() {
+        holding = false;
+
+        if (motor != null) {
+            motor.setPower(0);
+            motor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+            motor.setZeroPowerBehavior(
+                    DcMotor.ZeroPowerBehavior.BRAKE);
+        }
     }
 
     public void holdForward() { setTargetAngle(0.0); }
 
+    /*
     public void setTargetAngle(double degrees) {
         if (motor == null) throw new IllegalStateException("Turret not initialized");
         if (!Double.isFinite(degrees)) throw new IllegalArgumentException("Invalid angle");
@@ -43,8 +85,21 @@ public final class Turret implements Subsystem {
         motor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
         motor.setPower(MAX_POWER);
         holding = true;
-    }
+    }*/
 
+    public void setTargetAngle(double degrees) {
+        if (motor == null) throw new IllegalStateException("Turret not initialized");
+        if (!Double.isFinite(degrees)) throw new IllegalArgumentException("Invalid angle");
+        targetAngleDeg = Range.clip(degrees, MIN_ANGLE_DEG, MAX_ANGLE_DEG);
+        motor.setTargetPosition(
+                zeroTicks + (int) Math.round(targetAngleDeg * getTicksPerTurretDegree()));
+        if (motor.getMode() != DcMotor.RunMode.RUN_TO_POSITION) {
+            motor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+        }
+
+        motor.setPower(MAX_POWER);
+        holding = true;
+    }
     public double getTicksPerMotorRevolution() { return TICKS_PER_MOTOR_REV; }
     public double getTicksPerTurretDegree() {
         return TICKS_PER_MOTOR_REV * MOTOR_REVS_PER_TURRET_REV / 360.0;
@@ -64,9 +119,9 @@ public final class Turret implements Subsystem {
     public Command setTargetAngleCommand(double degrees) {
         return new InstantCommand(() -> setTargetAngle(degrees));
     }
-    public void stop() {
-        holding = false;
-        if (motor != null) motor.setPower(0);
-    }
+    public void stop() { disableRotation(); }
+
+    public double getMotorPower() { return motor.getPower(); }
+    public DcMotor.RunMode getRunMode() { return motor.getMode(); }
     @Override public void periodic() { /* Position control is handled by the motor controller. */ }
 }

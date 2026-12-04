@@ -35,7 +35,7 @@ import dev.nextftc.ftc.NextFTCOpMode;
 @Autonomous(name = "RedAud_Full - 1075 ", group = "Autonomous")
 public class RedAudienceAuto_Full_1075 extends NextFTCOpMode {
 
-    private static final String LOG_TAG = "RedAud_Short_NextNO";
+    private static final String LOG_TAG = "RedAud_Full_1075";
     private static final Vision.Cell.Color TARGET_COLOR = Vision.Cell.Color.RED;
 
     private static final Vision.Cell.Location TARGET_LOCATION = Vision.Cell.Location.AUDIENCE;
@@ -93,7 +93,7 @@ public class RedAudienceAuto_Full_1075 extends NextFTCOpMode {
         );
 
         // Lock turret at center and set fixed hood angle for shootPose
-        robot.turret.holdForward();
+        robot.turret.disableRotation();
         //robot.hood.setPosition(HOOD_SHOT_POSITION);
         flywheelSpinningForShot = false;
         autoCommands = new AutoCommands( follower, //driveDiagnostics,

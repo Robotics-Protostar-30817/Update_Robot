@@ -11,7 +11,7 @@ public final class ShootingConfig {
         //public final double feedDurationSeconds;
         public final double timeoutSeconds;
 
-        private final double Shooting_Max_Timeout=6;
+       // private final double Shooting_Max_Timeout=6;
         public ShootingProfile(
                 double targetVelocity,
                 double stableSeconds,
@@ -30,9 +30,9 @@ public final class ShootingConfig {
 
      // General shooting parameters
     public static final double FEED_POWER = 1.0;
-
+    private static final double Shooting_Max_Timeout=5;
     private static final double Long_Shooting_Max_Timeout=8;
-    private static final double Shooting_Max_Timeout =5;
+    private static final double Short_Shooting_Max_Timeout =4;//?
     public static final double VELOCITY_TOLERANCE = 50;
     public static final double INITIAL_STABLE_SECONDS = 2.0;
 
@@ -57,7 +57,7 @@ public final class ShootingConfig {
             new ShootingProfile(1100, 0.5, 1.0, Long_Shooting_Max_Timeout);
 
     public static final ShootingProfile close_autoShooting =
-            new ShootingProfile(1050, 0.5, 1.0, Shooting_Max_Timeout);
+            new ShootingProfile(900, 0.5, 1.0, Short_Shooting_Max_Timeout);
     public static final ShootingProfile autoShooting =
             new ShootingProfile(1100,0.5, 1.0, Shooting_Max_Timeout);
     public static final ShootingProfile autoShooting_1075 =

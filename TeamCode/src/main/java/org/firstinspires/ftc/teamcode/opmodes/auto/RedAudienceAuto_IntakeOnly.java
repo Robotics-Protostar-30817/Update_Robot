@@ -93,7 +93,7 @@ public class RedAudienceAuto_IntakeOnly extends NextFTCOpMode {
         );
 
         // Lock turret at center and set fixed hood angle for shootPose
-        robot.turret.holdForward();
+        robot.turret.disableRotation();
         //robot.hood.setPosition(HOOD_SHOT_POSITION);
         flywheelSpinningForShot = false;
         autoCommands = new AutoCommands( follower, //driveDiagnostics,
@@ -139,26 +139,41 @@ public class RedAudienceAuto_IntakeOnly extends NextFTCOpMode {
                         autoCommands.followPathCommand(paths.driveToFlower,PathUtility.PATH_MIN_TIME),
                         autoCommands.lowerRampCommand(robot,"Lower the intakeRamp also")
                 ),
+               // new ParallelGroup(
+                 //       autoCommands.manualDriveCommand(
+                   //             "Push Toward Flower",
+                     //           0.30, 0.0, 0.0, PathUtility.COLLECT_MAX_TIME),
+                      //  autoCommands.intakeCommand(robot, "Collect Pollens", 1.0,
+                       //         PathUtility.COLLECT_MAX_TIME)
+                //),
                 new ParallelGroup(
-                        autoCommands.manualDriveCommand(
-                                "Push Toward Flower",
-                                0.30, 0.0, 0.0, PathUtility.COLLECT_MAX_TIME),
-                        autoCommands.intakeCommand(robot, "Collect Pollens", 1.0,
-                                PathUtility.COLLECT_MAX_TIME)
+                        new SequentialGroup(
+                                autoCommands.manualDriveCommand(
+                                        "Forward and Left",
+                                        0.30, 0.2, 0, 1),
+
+                                autoCommands.manualDriveCommand(
+                                        "Forward and Right",
+                                        0.30, -0.2, 0, 1)
+                        ),
+
+                        autoCommands.intakeCommand(
+                                robot, "Collect Pollens", 1.0, 2)
                 ),
-                autoCommands.raiseRampCommand(robot, "finish intake"),
+                //autoCommands.raiseRampCommand(robot, "finish intake"),
 
                 // 4. Return to Audience shootPose & pre-spin flywheel during transit
                 autoCommands.phaseCommand("4. Return + Spin Up"),
                 new ParallelGroup(
                         autoCommands.followPathCommand(paths.flowerToAudience,PathUtility.PATH_MIN_TIME),
-                        autoCommands.idleFlywheelCommand(robot, FlywheelConfig.IDLE_VELOCITY,"Warm Up Flywheel")
+                        autoCommands.idleFlywheelCommand(robot, FlywheelConfig.IDLE_VELOCITY,"Warm Up Flywheel"),
+                        autoCommands.raiseRampCommand(robot, "finish intake")
                 ),
                 autoCommands.phaseCommand("5. Check and Shoot"),
                 autoCommands.waitForScoringThenShootCommand(robot.vision,
                         TARGET_COLOR,TARGET_LOCATION, "Second RED_Aud Shoot",
                         autoCommands.shootContinuousCommandAuto(robot, "Second shoot",
-                                autoShooting_1075,// autoShooting,
+                                close_autoShooting,// autoShooting,
                                 val->flywheelSpinningForShot=val)
                 ),
                 /*
@@ -256,7 +271,7 @@ public class RedAudienceAuto_IntakeOnly extends NextFTCOpMode {
         telemetry.addData("Pose", PathUtility.formatPose(follower.pose()));
         telemetry.addData("Audience Scorable", robot.vision.isRedAudienceScorable());
         telemetry.addData("Flywheel Shooting", flywheelSpinningForShot);
-        telemetry.addData("Shot Target Velocity", autoShooting.targetVelocity);
+        telemetry.addData("Shot Target Velocity", close_autoShooting.targetVelocity);
         telemetry.addData("Actual Velocity", robot.flywheel.getVelocity());
         telemetry.addData("Blocker Open", robot.blocker.isOpen());
         telemetry.addData("Follower Busy", follower.isBusy());

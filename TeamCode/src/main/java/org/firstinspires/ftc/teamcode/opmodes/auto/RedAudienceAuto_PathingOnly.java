@@ -93,7 +93,7 @@ public class RedAudienceAuto_PathingOnly extends NextFTCOpMode {
         );
 
         // Lock turret at center and set fixed hood angle for shootPose
-        robot.turret.holdForward();
+        robot.turret.disableRotation();
         //robot.hood.setPosition(HOOD_SHOT_POSITION);
         flywheelSpinningForShot = false;
         autoCommands = new AutoCommands( follower, //driveDiagnostics,

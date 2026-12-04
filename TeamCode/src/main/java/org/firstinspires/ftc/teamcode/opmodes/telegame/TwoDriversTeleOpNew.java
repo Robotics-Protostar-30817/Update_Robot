@@ -208,10 +208,21 @@ public abstract class TwoDriversTeleOpNew extends NextFTCOpMode {
             else if(!inBand){inBand=true; stable.reset();}
             boolean ready=aligned && !collecting && inBand && stable.seconds()>=.2;
             if(mode==Mode.IDLE && ready){
-                if(!wasReady){if(manualMode) gamepad2.rumble(300); else gamepad1.rumble(300);}
-                latched=commanded; blocker.open(); stage.reset(); shot.reset(); mode=Mode.OPENING;
+                if(!wasReady){
+                    if(manualMode) gamepad2.rumble(300);
+                    else gamepad1.rumble(300);
+                }
+                latched=commanded;
+                blocker.open();
+                stage.reset(); shot.reset();
+                mode=Mode.OPENING;
             }
-            if(mode==Mode.OPENING){if(!ready) endFeed(); else if(blocker.isReady() && stage.seconds()>=Blocker.SETTLE_SECONDS){transfer.setPower(1); mode=Mode.SHOOTING;}}
+            if(mode==Mode.OPENING){
+                if(!ready) endFeed();
+                else if(blocker.isReady() && stage.seconds()>=Blocker.SETTLE_SECONDS){
+                    transfer.setPower(1); mode=Mode.SHOOTING;
+                }
+            }
             wasReady=ready;
             status=inhibited?"Aim inhibited":
                     reverseIntake?"Reverse intake":intake?"Intake":mode!=Mode.IDLE?mode.name():releaseRequired?"Release shooting buttons":authorized?"Spin up / align":valid?"Aiming - hold A to shoot":"Outside area or uncalibrated";
@@ -230,7 +241,15 @@ public abstract class TwoDriversTeleOpNew extends NextFTCOpMode {
         telemetry.addData("Status",status); telemetry.addData("Aim mode",manualMode?"MANUAL - driver aims chassis":"AUTO"); telemetry.addData("Cell",target); telemetry.addData("Pose",finite(p)?String.format("%.1f %.1f %.1f",p.x(),p.y(),Math.toDegrees(p.heading())):"INVALID");
         telemetry.addData("Turret correction deg", "%.2f", correction); telemetry.addData("Distance / angle","%.2f / %.2f",distance,angle); telemetry.addData("Velocity target / actual","%.0f / %.0f",commanded,flywheel.getVelocity()); telemetry.addData("Blocker",blocker.isOpen()); telemetry.update();
     }
-    private void setVelocity(double v){if(Math.abs(v-commanded)>.5 || (v==0 && commanded!=0)){if(v==0)flywheel.stop();else flywheel.setVelocity(v); commanded=v; inBand=false;}}
+    private void setVelocity(double v){
+        if(Math.abs(v-commanded)>.5 || (v==0 && commanded!=0)){
+            if(v==0)
+                flywheel.stop();
+            else flywheel.setVelocity(v);
+            commanded=v;
+            inBand=false;
+        }
+    }
     private void endFeed(){if(mode!=Mode.IDLE){transfer.stop(); blocker.close(); mode=Mode.IDLE; inBand=false; wasReady=false;}}
     private void stopAll(){transfer.stop(); blocker.close(); ramp.raise(); flywheel.stop(); commanded=0; mode=Mode.IDLE; collecting=false; intakeDirection=0; inBand=false; wasReady=false;}
     private static boolean finite(Pose p){return p!=null && Double.isFinite(p.x()) && Double.isFinite(p.y()) && Double.isFinite(p.heading());}

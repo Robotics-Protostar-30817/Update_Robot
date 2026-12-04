@@ -35,7 +35,7 @@ public final class RedAudiencePaths {
     public final Pose flowerPose = p.of(15, 48.0, 180.0) ;
 
     /** Strategy-sheet parking target. */
-    public final Pose parkPose = p.of(12.0, 97.0, 90.0);
+    public final Pose parkPose = p.of(14.0, 97.0, 90.0);
 
     public final Pose controlLegPose = p.of(20,30,0);
     public final Path initialApproach;

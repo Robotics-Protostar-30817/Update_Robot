@@ -7,13 +7,13 @@ public final class LocalizationShotTable {
     // Do not insert guessed values. Same fixed shooter geometry and PIDF as calibration.
     private static final double[][] POINTS = {
             // {distanceInches, velocityTicksPerSecond},
-            {24, 950},
-            {26.5, 1000},
-            {28.5, 1025},
-            {34, 1050},
-            {48, 1090},
-            {50, 1100},
-            {55, 1110}
+            {24, 870},
+           // {26.5, 890},
+            {28.5, 900},
+            {36, 950},
+            {45, 1020},
+            {50, 1050},
+            {55, 1070}
 
 
     };

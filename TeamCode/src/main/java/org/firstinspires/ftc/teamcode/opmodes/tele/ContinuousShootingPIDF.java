@@ -13,11 +13,11 @@ import org.firstinspires.ftc.teamcode.subsystems.Transfer;
 /** Stationary continuous-feed timing test. Load only with wheel stopped. */
 @TeleOp(name = "Continuous Shooting Test PIDF Tuning", group = "Test")
 public final class ContinuousShootingPIDF extends OpMode {
-    private static final double INITIAL_VELOCITY = 1300;//ticks per second
+    private static final double INITIAL_VELOCITY = 1000;//ticks per second
     private static final double MIN_VELOCITY = 800;
     // Provisional test ceiling: verify mechanical rating before increasing.
     private static final double MAX_VELOCITY = 2500;
-    private static final double VELOCITY_STEP = 25;
+    private static final double VELOCITY_STEP = 5;
     private static final double TOLERANCE = 25;
 
     private static final double STABLE_SECONDS = 0.20;
@@ -68,6 +68,7 @@ public final class ContinuousShootingPIDF extends OpMode {
     }
 
     private boolean ready(double actual) {
+        if (actual>target) return true;
         if (state == State.STOPPED || !Double.isFinite(actual)
                 || Math.abs(actual - target) > TOLERANCE) {
             stableSince = -1;

@@ -61,14 +61,15 @@ public class LocalizationAutoAimTest extends NextFTCOpMode {
         blocker.init(hardwareMap.get(Servo.class,"blocker"));
         stopShot();
         Log.i("AIM_CAL", "shot,cell,x,y,heading_deg,pivot_distance_in,turret_deg,incidence_deg,target_ticks_s,actual_ticks_s,result");
-        telemetry.addLine("Align turret forward before INIT. LB RED / RB BLUE before reset. X sets pose at reset mark.");
+        telemetry.addLine("Align turret forward before INIT. LB RED / RB BLUE before reset. X" +
+                " sets pose at reset mark.");
         telemetry.update();
     }
 
     public Pose resetPose(){
         double x = blue?144-RESET_X:RESET_X;
         double y = blue?RESET_Y:144-RESET_Y;
-        double heading = blue?90:270;
+        double heading = blue?270:90;
         return PoseFactory.degrees().of(x,y,heading);
     }
     @Override public void onUpdate() {

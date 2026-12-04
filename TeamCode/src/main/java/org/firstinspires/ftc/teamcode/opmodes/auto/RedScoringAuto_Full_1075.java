@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.opmodes.auto;
 
 import static com.pedropathing.ivy.Scheduler.schedule;
 import static org.firstinspires.ftc.teamcode.utility.ShootingConfig.autoShooting;
+import static org.firstinspires.ftc.teamcode.utility.ShootingConfig.autoShooting_1075;
 
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
@@ -93,7 +94,7 @@ public class RedScoringAuto_Full_1075 extends NextFTCOpMode {
         );
 
         // Lock turret at center and set fixed hood angle for shootPose
-        robot.turret.holdForward();
+        robot.turret.disableRotation();
         //robot.hood.setPosition(HOOD_SHOT_POSITION);
         flywheelSpinningForShot = false;
         autoCommands = new AutoCommands( follower,// driveDiagnostics,
@@ -102,7 +103,7 @@ public class RedScoringAuto_Full_1075 extends NextFTCOpMode {
                 value -> phaseStatus = value
         );
 
-        telemetry.addLine("Red Scoring NextAuto Short Ready (Fixed Pose Mode)");
+        telemetry.addLine("Red Scoring Auto Ready (Fixed Pose Mode)");
         telemetry.update();
     }
 
@@ -114,7 +115,7 @@ public class RedScoringAuto_Full_1075 extends NextFTCOpMode {
         normalParkStarted = false;
         autoTerminated = false;
 
-        driveDiagnostics.log(autoTimer.seconds(), phaseStatus, "Auto RA Started", follower);
+        driveDiagnostics.log(autoTimer.seconds(), phaseStatus, "Auto RS Started", follower);
 
         new SequentialGroup(
                 // 1. Approach shootPose while pre-spinning flywheel to SHOT_FLYWHEEL_RPM
@@ -128,7 +129,7 @@ public class RedScoringAuto_Full_1075 extends NextFTCOpMode {
                 autoCommands.waitForScoringThenShootCommand(robot.vision,
                         TARGET_COLOR,TARGET_LOCATION, "First RED_Scoring Shoot",
                         autoCommands.shootContinuousCommandAuto(robot, "First shoot",
-                                autoShooting,val->flywheelSpinningForShot=val)
+                                autoShooting_1075,val->flywheelSpinningForShot=val)
                 ),
                 //autoCommands.delayCommand(SHOOT_SECONDS),
                 // 3. Drive to Flower & collect
@@ -138,7 +139,7 @@ public class RedScoringAuto_Full_1075 extends NextFTCOpMode {
                 autoCommands.turnToPoseCommand(paths.turningPose90, PathUtility.HEADING_TOLERANCE),
                 autoCommands.phaseCommand("4. Forward to Flower and collect"),
                 autoCommands.followPathCommand(paths.driveToFlower,PathUtility.PATH_MIN_TIME),
-                /*
+
                 new ParallelGroup(
                         autoCommands.followPathCommand(paths.driveToFlower,PathUtility.PATH_MIN_TIME),
                         autoCommands.lowerRampCommand(robot,"Lower the intakeRamp also")
@@ -146,18 +147,17 @@ public class RedScoringAuto_Full_1075 extends NextFTCOpMode {
                 new ParallelGroup(
                         autoCommands.manualDriveCommand(
                                 "Push Toward Flower",
-                                0.20, 0.0, 0.0, PathUtility.COLLECT_MAX_TIME),
+                                0.30, 0.0, 0.0, PathUtility.COLLECT_MAX_TIME),
                         autoCommands.intakeCommand(robot, "Collect Pollens", 1.0,
                                 PathUtility.COLLECT_MAX_TIME)
                 ),
-*/
-                autoCommands.delayCommand(3),
+
                 // 4. Return to Audience shootPose & pre-spin flywheel during transit
                 autoCommands.phaseCommand("5. Return and turn"),
                 autoCommands.followPathCommand(paths.flowerToTurningPoint,PathUtility.PATH_MIN_TIME),
                 autoCommands.turnToPoseCommand(paths.turningPose270, PathUtility.HEADING_TOLERANCE),
                 autoCommands.phaseCommand("6. Check and Shoot"),
-                        /*
+
                 new ParallelGroup(
                     autoCommands.followPathCommand(paths.turningPointToScoring, PathUtility.PATH_MIN_TIME),
                     autoCommands.raiseRampCommand(robot, "Raise Ramp Now"),
@@ -165,7 +165,7 @@ public class RedScoringAuto_Full_1075 extends NextFTCOpMode {
                 ),
                 autoCommands.shootContinuousCommandAuto(robot, "Second shoot",
                         autoShooting,val->flywheelSpinningForShot=val),
-                        */
+
 
                 // 6. Park
                 new InstantCommand(() -> {
@@ -173,7 +173,11 @@ public class RedScoringAuto_Full_1075 extends NextFTCOpMode {
                     normalParkStarted = true;
                 }),
                 autoCommands.followPathCommand(paths.scoringToPark,PathUtility.PATH_MIN_TIME),
-                new InstantCommand(() -> { follower.stop(); phaseStatus = "Finished";})
+                new InstantCommand(() -> { follower.stop();
+                    stopShootingHardware();
+                    phaseStatus = "Finished";
+                    }
+                )
         ).schedule();
     }
 
@@ -199,7 +203,7 @@ public class RedScoringAuto_Full_1075 extends NextFTCOpMode {
         follower.update();
         // Keep the latest valid field pose available for the Auto-to-TeleOp handoff.
         // This also covers early stops, interruptions, and emergency parking.
-        robot.saveAutonomousEndPose(follower.pose());
+        //robot.saveAutonomousEndPose(follower.pose());
 
         // Keep commanding target RPM while shooting/spinning up so CompleteShooter's
         // 800 RPM idle loop does not override it
@@ -208,7 +212,7 @@ public class RedScoringAuto_Full_1075 extends NextFTCOpMode {
         //}
 
         // Emergency park watchdog before 30s expiration
-        if (!emergencyParkTriggered && !normalParkStarted &&
+        if (!emergencyParkTriggered && (!normalParkStarted || !follower.isBusy()) &&
                 autoTimer.seconds() >= PathUtility.AUTO_SECONDS - PARK_RESERVE_SECONDS) {
             emergencyParkTriggered = true;
             //  flywheelSpinningForShot = false;
@@ -225,11 +229,11 @@ public class RedScoringAuto_Full_1075 extends NextFTCOpMode {
                         autoCommands.followPathCommand(paths.emergencyPark(current),
                                 PathUtility.PATH_MIN_TIME),
                         new InstantCommand(() -> {
+                            robot.saveAutonomousEndPose(follower.pose());
                             follower.stop();
                             phaseStatus = "Emergency Parking Finished";
                         })
                 ).schedule();
-                //autoCommands.followPathCommand(paths.emergencyPark(current),PathUtility.PATH_MIN_TIME).schedule();
             } else {
                 phaseStatus = "Emergency Parking - Invalid Pose";
                 driveDiagnostics.stopAllMotors();
@@ -239,13 +243,7 @@ public class RedScoringAuto_Full_1075 extends NextFTCOpMode {
         telemetry.addData("Phase", phaseStatus);
         telemetry.addData("Time", "%.2f / %.0f s", autoTimer.seconds(), PathUtility.AUTO_SECONDS);
         telemetry.addData("Pose", PathUtility.formatPose(follower.pose()));
-        // telemetry.addData("Pose saved for TeleOp", robot.getAutonomousEndPose() != null);
-        //telemetry.addData("Audience Scorable", robot.vision.isRedAudienceScorable());
-        //telemetry.addData("Flywheel Target / Actual RPM", "%.0f / %.0f",
-        //        flywheelSpinningForShot ? SHOT_FLYWHEEL_RPM : IDLE_FLYWHEEL_RPM,
-        //        robot.flywheel.getFlywheelRPM());
-        //telemetry.addData("Flywheel Ready", robot.flywheel.isReadyToShoot());
-        // telemetry.addData("Audience Scorable", robot.vision.getBestCell(TARGET_COLOR, TARGET_LOCATION) != null);
+        telemetry.addData("Scoring Scorable", robot.vision.isRedScoringScorable());
         telemetry.addData("Flywheel Shooting", flywheelSpinningForShot);
         telemetry.addData("Shot Target Velocity", autoShooting.targetVelocity);
         telemetry.addData("Actual Velocity", robot.flywheel.getVelocity());
@@ -278,5 +276,6 @@ public class RedScoringAuto_Full_1075 extends NextFTCOpMode {
         robot.transfer.stop();
         robot.blocker.close();
         robot.flywheel.stop();
+        robot.intakeRamp.stop();
     }
 }
