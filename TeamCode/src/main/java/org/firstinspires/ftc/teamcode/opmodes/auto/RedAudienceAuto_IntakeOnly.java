@@ -32,7 +32,7 @@ import dev.nextftc.ftc.NextFTCOpMode;
  * Keeps AutoAim disabled; checks Vision for Red Audience scorability, spins flywheel
  * from 800 RPM standby to SHOT_FLYWHEEL_RPM, opens blocker, and feeds POLLEN.
  */
-@Autonomous(name = "RedAud_Full - Intake and Shot ", group = "Autonomous")
+@Autonomous(name = "RedAud_Full - Intake and close Shot ", group = "Autonomous")
 public class RedAudienceAuto_IntakeOnly extends NextFTCOpMode {
 
     private static final String LOG_TAG = "RedAud_Short_NextNO";
@@ -146,6 +146,8 @@ public class RedAudienceAuto_IntakeOnly extends NextFTCOpMode {
                       //  autoCommands.intakeCommand(robot, "Collect Pollens", 1.0,
                        //         PathUtility.COLLECT_MAX_TIME)
                 //),
+                autoCommands.pushIntakeCommand(robot,0.3,0.2,1),
+                /*
                 new ParallelGroup(
                         new SequentialGroup(
                                 autoCommands.manualDriveCommand(
@@ -159,7 +161,7 @@ public class RedAudienceAuto_IntakeOnly extends NextFTCOpMode {
 
                         autoCommands.intakeCommand(
                                 robot, "Collect Pollens", 1.0, 2)
-                ),
+                ),*/
                 //autoCommands.raiseRampCommand(robot, "finish intake"),
 
                 // 4. Return to Audience shootPose & pre-spin flywheel during transit

@@ -72,6 +72,7 @@ loadScripts(document, 'script');</script>
 <li><a href="#delayCommand(double)" tabindex="0">delayCommand(double)</a></li>
 <li><a href="#turnToPoseCommand(com.pedropathing.math.Pose,double)" tabindex="0">turnToPoseCommand(Pose, double)</a></li>
 <li><a href="#followPathCommand(com.pedropathing.paths.Path,double)" tabindex="0">followPathCommand(Path, double)</a></li>
+<li><a href="#pushIntakeCommand(org.firstinspires.ftc.teamcode.Robot,double,double,double)" tabindex="0">pushIntakeCommand(Robot, double, double, double)</a></li>
 <li><a href="#waitForScoringThenShootCommand(org.firstinspires.ftc.teamcode.subsystems.Vision,org.firstinspires.ftc.teamcode.subsystems.Vision.Cell.Color,org.firstinspires.ftc.teamcode.subsystems.Vision.Cell.Location,java.lang.String,dev.nextftc.core.commands.Command)" tabindex="0">waitForScoringThenShootCommand(Vision, Vision.Cell.Color, Vision.Cell.Location, String, Command)</a></li>
 <li><a href="#SimulatedWaitForScoringThenShootCommand(org.firstinspires.ftc.teamcode.subsystems.Vision,org.firstinspires.ftc.teamcode.subsystems.Vision.Cell.Color,org.firstinspires.ftc.teamcode.subsystems.Vision.Cell.Location,double,java.lang.String,dev.nextftc.core.commands.Command)" tabindex="0">SimulatedWaitForScoringThenShootCommand(Vision, Vision.Cell.Color, Vision.Cell.Location, double, String, Command)</a></li>
 <li><a href="#shootSimulatedCommand(java.lang.String,double)" tabindex="0">shootSimulatedCommand(String, double)</a></li>
@@ -180,63 +181,69 @@ loadScripts(document, 'script');</script>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#phaseCommand(java.lang.String)" class="member-name-link">phaseCommand</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;label)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>dev.nextftc.core.commands.Command</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#raiseRampCommand(org.firstinspires.ftc.teamcode.Robot,java.lang.String)" class="member-name-link">raiseRampCommand</a><wbr>(<a href="../../Robot.html" title="class in org.firstinspires.ftc.teamcode">Robot</a>&nbsp;robot,
- <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;label)</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#pushIntakeCommand(org.firstinspires.ftc.teamcode.Robot,double,double,double)" class="member-name-link">pushIntakeCommand</a><wbr>(<a href="../../Robot.html" title="class in org.firstinspires.ftc.teamcode">Robot</a>&nbsp;robot,
+ double&nbsp;forward,
+ double&nbsp;lateral,
+ double&nbsp;push_timeout)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>dev.nextftc.core.commands.Command</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#shootContinuousCommand(org.firstinspires.ftc.teamcode.Robot,java.lang.String,double,double,double,double,java.util.function.Consumer)" class="member-name-link">shootContinuousCommand</a><wbr>(<a href="../../Robot.html" title="class in org.firstinspires.ftc.teamcode">Robot</a>&nbsp;robot,
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#raiseRampCommand(org.firstinspires.ftc.teamcode.Robot,java.lang.String)" class="member-name-link">raiseRampCommand</a><wbr>(<a href="../../Robot.html" title="class in org.firstinspires.ftc.teamcode">Robot</a>&nbsp;robot,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;label)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>dev.nextftc.core.commands.Command</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#shootContinuousCommand(org.firstinspires.ftc.teamcode.Robot,java.lang.String,double,double,double,double,java.util.function.Consumer)" class="member-name-link">shootContinuousCommand</a><wbr>(<a href="../../Robot.html" title="class in org.firstinspires.ftc.teamcode">Robot</a>&nbsp;robot,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;label,
  double&nbsp;targetVelocity,
  double&nbsp;errorTolerance,
  double&nbsp;stableSeconds,
  double&nbsp;maxShotSeconds,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Consumer.html" title="class or interface in java.util.function" class="external-link">Consumer</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Boolean.html" title="class or interface in java.lang" class="external-link">Boolean</a>&gt;&nbsp;setFlywheelSpinningForShot)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Continuous shooting with both transfer motors, using the existing PIDF.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>dev.nextftc.core.commands.Command</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#shootContinuousCommandAuto(org.firstinspires.ftc.teamcode.Robot,java.lang.String,org.firstinspires.ftc.teamcode.utility.ShootingConfig.ShootingProfile,java.util.function.Consumer)" class="member-name-link">shootContinuousCommandAuto</a><wbr>(<a href="../../Robot.html" title="class in org.firstinspires.ftc.teamcode">Robot</a>&nbsp;robot,
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>dev.nextftc.core.commands.Command</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#shootContinuousCommandAuto(org.firstinspires.ftc.teamcode.Robot,java.lang.String,org.firstinspires.ftc.teamcode.utility.ShootingConfig.ShootingProfile,java.util.function.Consumer)" class="member-name-link">shootContinuousCommandAuto</a><wbr>(<a href="../../Robot.html" title="class in org.firstinspires.ftc.teamcode">Robot</a>&nbsp;robot,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;label,
  <a href="../../utility/ShootingConfig.ShootingProfile.html" title="class in org.firstinspires.ftc.teamcode.utility">ShootingConfig.ShootingProfile</a>&nbsp;profile,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Consumer.html" title="class or interface in java.util.function" class="external-link">Consumer</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Boolean.html" title="class or interface in java.lang" class="external-link">Boolean</a>&gt;&nbsp;setFlywheelSpinningForShot)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>dev.nextftc.core.commands.Command</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#shootFixedVolleyCommand(org.firstinspires.ftc.teamcode.Robot,java.lang.String,double,double,double,java.util.function.Consumer)" class="member-name-link">shootFixedVolleyCommand</a><wbr>(<a href="../../Robot.html" title="class in org.firstinspires.ftc.teamcode">Robot</a>&nbsp;robot,
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>dev.nextftc.core.commands.Command</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#shootFixedVolleyCommand(org.firstinspires.ftc.teamcode.Robot,java.lang.String,double,double,double,java.util.function.Consumer)" class="member-name-link">shootFixedVolleyCommand</a><wbr>(<a href="../../Robot.html" title="class in org.firstinspires.ftc.teamcode">Robot</a>&nbsp;robot,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;label,
  double&nbsp;targetRPM,
  double&nbsp;feedDurationSeconds,
  double&nbsp;maxShotSeconds,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/Consumer.html" title="class or interface in java.util.function" class="external-link">Consumer</a>&lt;<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/Boolean.html" title="class or interface in java.lang" class="external-link">Boolean</a>&gt;&nbsp;setFlywheelSpinningForShot)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Executes a fixed shooting volley.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>dev.nextftc.core.commands.Command</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#shootSimulatedCommand(java.lang.String,double)" class="member-name-link">shootSimulatedCommand</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;label,
- double&nbsp;shootDurationSeconds)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>dev.nextftc.core.commands.Command</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#SimulatedWaitForScoringThenShootCommand(org.firstinspires.ftc.teamcode.subsystems.Vision,org.firstinspires.ftc.teamcode.subsystems.Vision.Cell.Color,org.firstinspires.ftc.teamcode.subsystems.Vision.Cell.Location,double,java.lang.String,dev.nextftc.core.commands.Command)" class="member-name-link">SimulatedWaitForScoringThenShootCommand</a><wbr>(<a href="../../subsystems/Vision.html" title="class in org.firstinspires.ftc.teamcode.subsystems">Vision</a>&nbsp;vision,
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#shootSimulatedCommand(java.lang.String,double)" class="member-name-link">shootSimulatedCommand</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;label,
+ double&nbsp;shootDurationSeconds)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>dev.nextftc.core.commands.Command</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#SimulatedWaitForScoringThenShootCommand(org.firstinspires.ftc.teamcode.subsystems.Vision,org.firstinspires.ftc.teamcode.subsystems.Vision.Cell.Color,org.firstinspires.ftc.teamcode.subsystems.Vision.Cell.Location,double,java.lang.String,dev.nextftc.core.commands.Command)" class="member-name-link">SimulatedWaitForScoringThenShootCommand</a><wbr>(<a href="../../subsystems/Vision.html" title="class in org.firstinspires.ftc.teamcode.subsystems">Vision</a>&nbsp;vision,
  <a href="../../subsystems/Vision.Cell.Color.html" title="enum class in org.firstinspires.ftc.teamcode.subsystems">Vision.Cell.Color</a>&nbsp;color,
  <a href="../../subsystems/Vision.Cell.Location.html" title="enum class in org.firstinspires.ftc.teamcode.subsystems">Vision.Cell.Location</a>&nbsp;location,
  double&nbsp;timeoutSeconds,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;label,
  dev.nextftc.core.commands.Command&nbsp;shootingCommand)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>dev.nextftc.core.commands.Command</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#stopFlywheelCommand(org.firstinspires.ftc.teamcode.Robot,java.lang.String)" class="member-name-link">stopFlywheelCommand</a><wbr>(<a href="../../Robot.html" title="class in org.firstinspires.ftc.teamcode">Robot</a>&nbsp;robot,
- <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;Label)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>dev.nextftc.core.commands.Command</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#turnToPoseCommand(com.pedropathing.math.Pose,double)" class="member-name-link">turnToPoseCommand</a><wbr>(com.pedropathing.math.Pose&nbsp;p,
- double&nbsp;allowed_error)</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#stopFlywheelCommand(org.firstinspires.ftc.teamcode.Robot,java.lang.String)" class="member-name-link">stopFlywheelCommand</a><wbr>(<a href="../../Robot.html" title="class in org.firstinspires.ftc.teamcode">Robot</a>&nbsp;robot,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;Label)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>dev.nextftc.core.commands.Command</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#waitForScoringThenShootCommand(org.firstinspires.ftc.teamcode.subsystems.Vision,org.firstinspires.ftc.teamcode.subsystems.Vision.Cell.Color,org.firstinspires.ftc.teamcode.subsystems.Vision.Cell.Location,java.lang.String,dev.nextftc.core.commands.Command)" class="member-name-link">waitForScoringThenShootCommand</a><wbr>(<a href="../../subsystems/Vision.html" title="class in org.firstinspires.ftc.teamcode.subsystems">Vision</a>&nbsp;vision,
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#turnToPoseCommand(com.pedropathing.math.Pose,double)" class="member-name-link">turnToPoseCommand</a><wbr>(com.pedropathing.math.Pose&nbsp;p,
+ double&nbsp;allowed_error)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>dev.nextftc.core.commands.Command</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#waitForScoringThenShootCommand(org.firstinspires.ftc.teamcode.subsystems.Vision,org.firstinspires.ftc.teamcode.subsystems.Vision.Cell.Color,org.firstinspires.ftc.teamcode.subsystems.Vision.Cell.Location,java.lang.String,dev.nextftc.core.commands.Command)" class="member-name-link">waitForScoringThenShootCommand</a><wbr>(<a href="../../subsystems/Vision.html" title="class in org.firstinspires.ftc.teamcode.subsystems">Vision</a>&nbsp;vision,
  <a href="../../subsystems/Vision.Cell.Color.html" title="enum class in org.firstinspires.ftc.teamcode.subsystems">Vision.Cell.Color</a>&nbsp;color,
  <a href="../../subsystems/Vision.Cell.Location.html" title="enum class in org.firstinspires.ftc.teamcode.subsystems">Vision.Cell.Location</a>&nbsp;location,
  <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;label,
  dev.nextftc.core.commands.Command&nbsp;shootingCommand)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 </div>
 </div>
 </div>
@@ -320,6 +327,17 @@ loadScripts(document, 'script');</script>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">dev.nextftc.core.commands.Command</span>&nbsp;<span class="element-name">followPathCommand</span><wbr><span class="parameters">(com.pedropathing.paths.Path&nbsp;path,
  double&nbsp;min_time)</span></div>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="pushIntakeCommand(org.firstinspires.ftc.teamcode.Robot,double,double,double)">
+<h3>pushIntakeCommand</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">dev.nextftc.core.commands.Command</span>&nbsp;<span class="element-name">pushIntakeCommand</span><wbr><span class="parameters">(<a href="../../Robot.html" title="class in org.firstinspires.ftc.teamcode">Robot</a>&nbsp;robot,
+ double&nbsp;forward,
+ double&nbsp;lateral,
+ double&nbsp;push_timeout)</span></div>
 </div>
 </section>
 </li>

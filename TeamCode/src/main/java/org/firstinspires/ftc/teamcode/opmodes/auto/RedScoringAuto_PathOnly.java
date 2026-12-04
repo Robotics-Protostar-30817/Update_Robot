@@ -140,7 +140,7 @@ public class RedScoringAuto_PathOnly extends NextFTCOpMode {
                 autoCommands.phaseCommand("3. Turned to Flower"),
                 autoCommands.turnToPoseCommand(paths.turningPose90, PathUtility.HEADING_TOLERANCE),
                 autoCommands.phaseCommand("4. Forward to Flower and collect"),
-                autoCommands.followPathCommand(paths.driveToFlower,PathUtility.PATH_MIN_TIME),
+                //autoCommands.followPathCommand(paths.driveToFlower,PathUtility.PATH_MIN_TIME),
 
                 new ParallelGroup(
                         autoCommands.followPathCommand(paths.driveToFlower,PathUtility.PATH_MIN_TIME)//,
@@ -280,6 +280,7 @@ public class RedScoringAuto_PathOnly extends NextFTCOpMode {
         robot.transfer.stop();
         robot.blocker.close();
         robot.flywheel.stop();
+        robot.intakeRamp.raise();
         robot.intakeRamp.stop();
     }
 }

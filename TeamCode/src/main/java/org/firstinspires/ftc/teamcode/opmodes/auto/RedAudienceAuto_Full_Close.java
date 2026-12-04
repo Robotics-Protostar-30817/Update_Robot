@@ -136,6 +136,8 @@ public class RedAudienceAuto_Full_Close extends NextFTCOpMode {
                         autoCommands.followPathCommand(paths.driveToFlower_close,PathUtility.PATH_MIN_TIME),
                         autoCommands.lowerRampCommand(robot,"Lower the intakeRamp also")
                 ),
+                autoCommands.pushIntakeCommand(robot,0.3,0.2,PathUtility.COLLECT_MAX_TIME/2),
+                /*
                 new ParallelGroup(
                         //autoCommands.manualDriveCommand(
                           //      "Push Toward Flower",
@@ -151,7 +153,7 @@ public class RedAudienceAuto_Full_Close extends NextFTCOpMode {
                         ),
                         autoCommands.intakeCommand(robot, "Collect Pollens", 1.0,
                                 PathUtility.COLLECT_MAX_TIME)
-                ),
+                ),*/
                 autoCommands.raiseRampCommand(robot, "finish intake"),
 
                 // 4. Return to Audience shootPose & pre-spin flywheel during transit

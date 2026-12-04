@@ -60,6 +60,9 @@ public final class ShootingConfig {
             new ShootingProfile(900, 0.5, 1.0, Short_Shooting_Max_Timeout);
     public static final ShootingProfile autoShooting =
             new ShootingProfile(1100,0.5, 1.0, Shooting_Max_Timeout);
+    public static final ShootingProfile autoShooting_low =
+            new ShootingProfile(1000,0.5,1.0, Shooting_Max_Timeout);
+
     public static final ShootingProfile autoShooting_1075 =
             new ShootingProfile(1075, 0.5, 1.0, Shooting_Max_Timeout);
     // General shooting parameters

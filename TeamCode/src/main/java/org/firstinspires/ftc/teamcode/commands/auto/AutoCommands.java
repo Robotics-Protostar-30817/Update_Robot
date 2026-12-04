@@ -21,6 +21,7 @@ import java.util.function.Supplier;
 import dev.nextftc.core.commands.Command;
 import dev.nextftc.core.commands.conditionals.IfElseCommand;
 import dev.nextftc.core.commands.delays.Delay;
+import dev.nextftc.core.commands.groups.ParallelGroup;
 import dev.nextftc.core.commands.groups.SequentialGroup;
 import dev.nextftc.core.commands.utility.InstantCommand;
 import dev.nextftc.core.commands.utility.LambdaCommand;
@@ -112,6 +113,20 @@ public class AutoCommands {
                   //      driveDiagnostics.logPoseDifference(autoTimer.seconds(), getPhase.get(), before, after);
                    // }
                 });
+    }
+
+    public Command pushIntakeCommand(Robot robot, double forward, double lateral, double push_timeout){
+        return new ParallelGroup(
+                new SequentialGroup(
+                        manualDriveCommand("Forward and Left",
+                                forward, lateral, 0, push_timeout),
+
+                        manualDriveCommand("Forward and Right",
+                                forward, -lateral, 0, push_timeout)
+                ),
+                intakeCommand(
+                        robot, "Collect Pollens", 1.0, 2*push_timeout)
+        );
     }
 
     public Command waitForScoringThenShootCommand(
