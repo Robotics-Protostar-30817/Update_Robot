@@ -13,8 +13,8 @@ public final class Turret implements Subsystem {
     public static final Turret INSTANCE = new Turret();
     public static final double TICKS_PER_MOTOR_REV = 384.5;
     public static double MOTOR_REVS_PER_TURRET_REV = 124/20.0;
-    public static double MIN_ANGLE_DEG = -90.0;
-    public static double MAX_ANGLE_DEG = 90.0;
+    public static double MIN_ANGLE_DEG = -120.0;
+    public static double MAX_ANGLE_DEG = 120.0;
     public static double MAX_POWER = 0.8;
     public static double ANGLE_TOLERANCE_DEG = 1.5;
     private DcMotorEx motor;

@@ -42,7 +42,7 @@ public abstract class TwoDriversTeleOpNew extends NextFTCOpMode {
     private final ElapsedTime setupStill = new ElapsedTime();
     private double correction=0;
     private final ElapsedTime trimClock=new ElapsedTime();
-    private static final double TRIM_RATE=10, MAX_TRIM=10;
+    private static final double TRIM_RATE=15, MAX_TRIM=10;
     private double commanded=0, latched;
     private int intakeDirection=0;
     private static final double REVERSE_INTAKE_POWER=-1.0;

@@ -40,11 +40,11 @@ public final class BlueShootingArea {
     }
 
     public static boolean isInUpperArea(Pose pose) {
-        return selectTarget(pose) == CellTarget.BLUE_AUDIENCE;
+        return selectTarget(pose) == CellTarget.BLUE_SCORING;
     }
 
     public static boolean isInLowerArea(Pose pose) {
-        return selectTarget(pose) == CellTarget.BLUE_SCORING;
+        return selectTarget(pose) == CellTarget.BLUE_AUDIENCE;
     }
 
     /** Candidate tile centers; headings are initial suggestions, not aiming solutions. */
