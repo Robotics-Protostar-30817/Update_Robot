@@ -1,4 +1,3 @@
-
 package org.firstinspires.ftc.teamcode.opmodes.auto;
 
 import static com.pedropathing.ivy.Scheduler.schedule;
@@ -33,10 +32,10 @@ import dev.nextftc.ftc.NextFTCOpMode;
  * Keeps AutoAim disabled; checks Vision for Blue Audience scorability, spins flywheel
  * from 800 RPM standby to SHOT_FLYWHEEL_RPM, opens blocker, and feeds POLLEN.
  */
-@Autonomous(name = "BlueAud - Short Next", group = "Autonomous")
-public class BlueAudienceNextAuto_Short extends NextFTCOpMode {
+@Autonomous(name = "BlueAud - Parking Only", group = "Autonomous")
+public class BlueAudienceAuto_ParkingOnly extends NextFTCOpMode {
 
-    private static final String LOG_TAG = "BlueAud_Short_NextNO";
+    private static final String LOG_TAG = "BlueAud_ParkingOnly";
     private static final boolean ENABLE_DIAGNOSTICS = false; // true for tuning, false for matches
     private static final Vision.Cell.Color TARGET_COLOR = Vision.Cell.Color.BLUE;
     private static final Vision.Cell.Location TARGET_LOCATION = Vision.Cell.Location.AUDIENCE;
@@ -67,7 +66,7 @@ public class BlueAudienceNextAuto_Short extends NextFTCOpMode {
     private boolean flywheelSpinningForShot = false;
     private String phaseStatus = "Initialized";
 
-    public BlueAudienceNextAuto_Short() {
+    public BlueAudienceAuto_ParkingOnly() {
         addComponents(new SubsystemComponent(robot.shooterAndVisionSubsystems()));
         //addComponents(new SubsystemComponent(vision));
     }
@@ -81,8 +80,8 @@ public class BlueAudienceNextAuto_Short extends NextFTCOpMode {
         follower.update();
 
         // Matches Constants.drivetrainConfig motor names without touching motor settings
-      //  if (ENABLE_DIAGNOSTICS) {
-       driveDiagnostics = new DriveDiagnostics(
+        //  if (ENABLE_DIAGNOSTICS) {
+        driveDiagnostics = new DriveDiagnostics(
                 hardwareMap,
                 "leftFront",
                 "rightFront",
@@ -122,7 +121,11 @@ public class BlueAudienceNextAuto_Short extends NextFTCOpMode {
         //}
 
         new SequentialGroup(
+                //parking only
+                autoCommands.followPathCommand(paths.initialApproach, PathUtility.PATH_MIN_TIME),
+                autoCommands.followPathCommand(paths.parkOnly,PathUtility.PATH_MIN_TIME)
                 // 1. Approach shootPose while pre-spinning flywheel to SHOT_FLYWHEEL_RPM
+                /*
                 autoCommands.phaseCommand("1. Approach + Spin Up"),
                 new ParallelGroup(
                         autoCommands.followPathCommand(paths.initialApproach, PathUtility.PATH_MIN_TIME),
@@ -141,13 +144,13 @@ public class BlueAudienceNextAuto_Short extends NextFTCOpMode {
                 autoCommands.followPathCommand(paths.driveToTurningPoint, PathUtility.PATH_MIN_TIME),
                 autoCommands.phaseCommand("3. Turned to Flower"),
                 new ParallelGroup(
-                autoCommands.turnToPoseCommand(paths.turningPose270, PathUtility.HEADING_TOLERANCE),
+                        autoCommands.turnToPoseCommand(paths.turningPose270, PathUtility.HEADING_TOLERANCE),
                         autoCommands.lowerRampCommand(robot,"Lower the intakeRamp also")
                 ),
                 autoCommands.phaseCommand("4. Forward to Flower and collect"),
                 //autoCommands.followPathCommand(paths.driveToFlower,PathUtility.PATH_MIN_TIME),
 
-                        autoCommands.followPathCommand(paths.driveToFlower,PathUtility.PATH_MIN_TIME),
+                autoCommands.followPathCommand(paths.driveToFlower,PathUtility.PATH_MIN_TIME),
                 new ParallelGroup(
                         autoCommands.manualDriveCommand(
                                 "Push Toward Flower",
@@ -175,6 +178,8 @@ public class BlueAudienceNextAuto_Short extends NextFTCOpMode {
                 }),
                 autoCommands.followPathCommand(paths.scoringToPark,PathUtility.PATH_MIN_TIME),
                 new InstantCommand(() -> { follower.stop(); phaseStatus = "Finished";})
+                /
+                 */
         ).schedule();
     }
 
@@ -235,7 +240,7 @@ public class BlueAudienceNextAuto_Short extends NextFTCOpMode {
                 //autoCommands.followPathCommand(paths.emergencyPark(current),PathUtility.PATH_MIN_TIME).schedule();
             } else {
                 phaseStatus = "Emergency Parking - Invalid Pose";
-            //    driveDiagnostics.stopAllMotors();
+                //    driveDiagnostics.stopAllMotors();
             }
         }
 

@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.opmodes.auto;
 
+
 import static com.pedropathing.ivy.Scheduler.schedule;
 import static org.firstinspires.ftc.teamcode.utility.ShootingConfig.autoShooting;
 
@@ -11,13 +12,11 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 import org.firstinspires.ftc.teamcode.Robot;
 import org.firstinspires.ftc.teamcode.commands.auto.AutoCommands;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
-import org.firstinspires.ftc.teamcode.pedro.auto.BlueScoringPaths;
 import org.firstinspires.ftc.teamcode.pedro.auto.DriveDiagnostics;
 import org.firstinspires.ftc.teamcode.pedro.auto.PathUtility;
-import org.firstinspires.ftc.teamcode.pedro.auto.RedAudiencePaths;
+import org.firstinspires.ftc.teamcode.pedro.auto.RedScoringPaths;
 import org.firstinspires.ftc.teamcode.subsystems.Vision;
 import org.firstinspires.ftc.teamcode.utility.FlywheelConfig;
-import org.firstinspires.ftc.teamcode.utility.ShootingConfig;
 
 import dev.nextftc.core.commands.CommandManager;
 import dev.nextftc.core.commands.groups.ParallelGroup;
@@ -31,16 +30,15 @@ import dev.nextftc.ftc.NextFTCOpMode;
  * Keeps AutoAim disabled; checks Vision for Red Audience scorability, spins flywheel
  * from 800 RPM standby to SHOT_FLYWHEEL_RPM, opens blocker, and feeds POLLEN.
  */
-@Autonomous(name = "Blue Scoring  - Short Next", group = "Autonomous")
-public class BlueScoringNextAuto_Short extends NextFTCOpMode {
+@Autonomous(name = "Red Scor - Parking Only", group = "Autonomous")
+public class RedScoringAuto_ParkingOnly extends NextFTCOpMode {
 
-    private static final String LOG_TAG = "BlueScor_Short_NextNO";
-    private static final Vision.Cell.Color TARGET_COLOR = Vision.Cell.Color.BLUE;
-
+    private static final String LOG_TAG = "RedScor_Parking_only";
+    private static final Vision.Cell.Color TARGET_COLOR = Vision.Cell.Color.RED;
     private static final Vision.Cell.Location TARGET_LOCATION = Vision.Cell.Location.SCORING;
     private boolean autoTerminated = false;
     //private static final double AUTO_SECONDS = 30.0;
-    private static final double PARK_RESERVE_SECONDS = 4.5;
+    private static final double PARK_RESERVE_SECONDS = 2;
 
     // Fixed shooting constants for shootPose (tune after testing)
     //private static final double SHOT_Velocity = autoShooting.targetVelocity;//tune robot
@@ -49,10 +47,13 @@ public class BlueScoringNextAuto_Short extends NextFTCOpMode {
     //private static final double FEED_DURATION_SECONDS = 1.6;
     //private static final double COLLECT_SETTLE_SECONDS = 1.5;
 
+    private static final double SHOOT_SECONDS = 5.0;
+    private static final double COLLECT_SECONDS = 5.0;
+    private static final double TURN_TIMEOUT = 3.0;
+    private static final boolean TURN_AT_PARK = false;
     private final Robot robot = Robot.INSTANCE;
-
     private Follower follower;
-    private BlueScoringPaths paths;
+    private RedScoringPaths paths;
     private AutoCommands autoCommands;
     private final ElapsedTime autoTimer = new ElapsedTime();
     private final ElapsedTime logTimer = new ElapsedTime();
@@ -62,8 +63,7 @@ public class BlueScoringNextAuto_Short extends NextFTCOpMode {
     private boolean flywheelSpinningForShot = true;
     private String phaseStatus = "Initialized";
 
-
-    public BlueScoringNextAuto_Short() {
+    public RedScoringAuto_ParkingOnly() {
         addComponents(new SubsystemComponent(robot.shooterAndVisionSubsystems()));
         //addComponents(new SubsystemComponent(vision));
     }
@@ -72,7 +72,7 @@ public class BlueScoringNextAuto_Short extends NextFTCOpMode {
         // Invalidate any previous run before starting this Autonomous.
         robot.clearAutonomousEndPose();
         follower = Constants.create(hardwareMap);
-        paths = new BlueScoringPaths();
+        paths = new RedScoringPaths();
         follower.setPose(paths.startPose);
         follower.update();
 
@@ -87,21 +87,21 @@ public class BlueScoringNextAuto_Short extends NextFTCOpMode {
         );
 
         robot.initShooterAndVision(hardwareMap,
-                telemetry,// TARGET_COLOR, TARGET_LOCATION,
+                telemetry, //TARGET_COLOR, TARGET_LOCATION,
                 true
         );
 
         // Lock turret at center and set fixed hood angle for shootPose
-        robot.turret.holdForward();
+        robot.turret.disableRotation();
         //robot.hood.setPosition(HOOD_SHOT_POSITION);
         flywheelSpinningForShot = false;
-        autoCommands = new AutoCommands( follower, //driveDiagnostics,
+        autoCommands = new AutoCommands( follower,// driveDiagnostics,
                 autoTimer,
                 () -> phaseStatus,
                 value -> phaseStatus = value
         );
 
-        telemetry.addLine("Blue Scoring NextAuto Short Ready (Fixed Pose Mode)");
+        telemetry.addLine("Red Scoring Auto Path Only (Fixed Pose Mode)");
         telemetry.update();
     }
 
@@ -113,113 +113,83 @@ public class BlueScoringNextAuto_Short extends NextFTCOpMode {
         normalParkStarted = false;
         autoTerminated = false;
 
-        driveDiagnostics.log(autoTimer.seconds(), phaseStatus, "Auto RA Started", follower);
+        driveDiagnostics.log(autoTimer.seconds(), phaseStatus, "Auto RS Started", follower);
 
         new SequentialGroup(
+                //Park Only
+                autoCommands.phaseCommand("1. Approach"),
+                autoCommands.followPathCommand(paths.initialApproach,PathUtility.PATH_MIN_TIME),
+                autoCommands.followPathCommand(paths.parkOnly,PathUtility.PATH_MIN_TIME)
+                /*
                 // 1. Approach shootPose while pre-spinning flywheel to SHOT_FLYWHEEL_RPM
                 autoCommands.phaseCommand("1. Approach + Spin Up"),
                 new ParallelGroup(
-                        autoCommands.followPathCommand(paths.initialApproach,PathUtility.PATH_MIN_TIME),
-                        autoCommands.idleFlywheelCommand(robot, FlywheelConfig.IDLE_VELOCITY,"Warm Up Flywheel")
+                        autoCommands.followPathCommand(paths.initialApproach,PathUtility.PATH_MIN_TIME)//,
+                        //autoCommands.idleFlywheelCommand(robot, FlywheelConfig.IDLE_VELOCITY,"Warm Up Flywheel")
                 ),
-                //2. Shot directly since BlueScoring Cell is available.
-                autoCommands.phaseCommand("2. Shot Pre-load"),
-                autoCommands.shootContinuousCommandAuto(robot, "First shoot",
-                        autoShooting,val->flywheelSpinningForShot=val),
+                //2. Wait and Shot when red scoring Cell is available.
+                autoCommands.phaseCommand("2. Wait for Cell Ready and Shot"),
+                /*
+                autoCommands.waitForScoringThenShootCommand(robot.vision,
+                        TARGET_COLOR,TARGET_LOCATION, "First RED_Scoring Shoot",
+                        autoCommands.shootContinuousCommandAuto(robot, "First shoot",
+                                autoShooting_1075,val->flywheelSpinningForShot=val)
+                ),
+                autoCommands.delayCommand(SHOOT_SECONDS),
                 // 3. Drive to Flower & collect
                 autoCommands.phaseCommand("3. Drive & Collect Flower"),
+                autoCommands.followPathCommand(paths.driveToTurningPoint, PathUtility.PATH_MIN_TIME),
+                autoCommands.phaseCommand("3. Turned to Flower"),
+                autoCommands.turnToPoseCommand(paths.turningPose90, PathUtility.HEADING_TOLERANCE),
+                autoCommands.phaseCommand("4. Forward to Flower and collect"),
+                //autoCommands.followPathCommand(paths.driveToFlower,PathUtility.PATH_MIN_TIME),
 
                 new ParallelGroup(
-                        autoCommands.followPathCommand(paths.driveToFlower,PathUtility.PATH_MIN_TIME),
-                        autoCommands.lowerRampCommand(robot,"Lower the intakeRamp also")
-                ),
-
-                new ParallelGroup(
-                                autoCommands.manualDriveCommand(
-                                        "Push Toward Flower",
-                                        0.20, 0.0, 0.0, PathUtility.COLLECT_MAX_TIME),
-                                autoCommands.intakeCommand(robot, "Collect Pollens", 1.0,
-                                        PathUtility.COLLECT_MAX_TIME)
-                ),
-/*
-                new InstantCommand(() -> {
-                    follower.stop();
-                    phaseStatus = "3. Waiting at Flower";
-                }),
-*/
-      //          autoCommands.delayCommand(PathUtility.COLLECT_MAX_TIME),
-
-                // 4. Return to Audience shootPose & pre-spin flywheel during transit
-                autoCommands.phaseCommand("4. Return + Spin Up"),
-                new ParallelGroup(
-                        autoCommands.followPathCommand(paths.flowerToAudience,PathUtility.PATH_MIN_TIME),
-                        autoCommands.idleFlywheelCommand(robot, FlywheelConfig.IDLE_VELOCITY,"Warm Up Flywheel")
-                ),
-                autoCommands.phaseCommand("5. Check and Shoot"),
-
-                autoCommands.waitForScoringThenShootCommand(robot.vision,
-                                TARGET_COLOR,TARGET_LOCATION, "Second RED_Aud Shoot",
-                        autoCommands.shootContinuousCommandAuto(robot, "First shoot",
-                                autoShooting,val->flywheelSpinningForShot=val)
+                        autoCommands.followPathCommand(paths.driveToFlower,PathUtility.PATH_MIN_TIME)//,
+                        // autoCommands.lowerRampCommand(robot,"Lower the intakeRamp also")
                 ),
                 /*
-                // 2. Drive to Garden & collect (drop flywheel back to 800 RPM standby)
-                autoCommands.phaseCommand("2. Drive and Collect Garden"),
                 new ParallelGroup(
-                        autoCommands.followPathCommand(paths.driveToGarden,PathUtility.PATH_MIN_TIME)
-                        //       robot.completeShooter.startCollectingCommand()
+                        autoCommands.manualDriveCommand(
+                                "Push Toward Flower",
+                                0.30, 0.0, 0.0, PathUtility.COLLECT_MAX_TIME),
+                        autoCommands.intakeCommand(robot, "Collect Pollens", 1.0,
+                                PathUtility.COLLECT_MAX_TIME)
                 ),
-                autoCommands.delayCommand(PathUtility.COLLECT_MAX_TIME),
 
-                // 3. Return to Audience shootPose & pre-spin flywheel during transit
-                autoCommands.phaseCommand("3. Return + Spin Up"),
-                new ParallelGroup(
-                        autoCommands.followPathCommand(paths.gardenToAudience,PathUtility.PATH_MIN_TIME),
-                        autoCommands.idleFlywheelCommand(robot, FlywheelConfig.IDLE_VELOCITY,"Warm Up Flywheel")
-                ),
-                autoCommands.waitForScoringThenShootCommand(robot.vision,
-                        TARGET_COLOR,TARGET_LOCATION, "Second RED_Aud Shoot",
-                        autoCommands.shootSimulatedCommand("Simulated Shoot",ShootingConfig.MAX_SHOT_SECONDS)
-                        ),
+                autoCommands.delayCommand(5),
+                // 4. Return to Audience shootPose & pre-spin flywheel during transit
+                autoCommands.phaseCommand("5. Return and turn"),
+                autoCommands.followPathCommand(paths.flowerToTurningPoint,PathUtility.PATH_MIN_TIME),
+                autoCommands.turnToPoseCommand(paths.turningPose270, PathUtility.HEADING_TOLERANCE),
+                autoCommands.phaseCommand("6. Check and Shoot"),
 
-                // 4. Drive to Flower & collect
-                autoCommands.phaseCommand("4. Drive & Collect Flower"),
                 new ParallelGroup(
-                        autoCommands.followPathCommand(paths.driveToFlower,PathUtility.PATH_MIN_TIME)
-                        //       robot.completeShooter.startCollectingCommand()
+                        autoCommands.followPathCommand(paths.turningPointToScoring, PathUtility.PATH_MIN_TIME)//,
+                       // autoCommands.raiseRampCommand(robot, "Raise Ramp Now"),
+                      //  autoCommands.idleFlywheelCommand(robot,IDLE_FLYWHEEL_Velocity,"prepare for another shot")
                 ),
-                autoCommands.delayCommand(PathUtility.COLLECT_MAX_TIME),
-
-                // 5. Return to Audience shootPose & pre-spin flywheel during transit
-                autoCommands.phaseCommand("5. Return + Spin Up"),
-                new ParallelGroup(
-                        autoCommands.followPathCommand(paths.flowerToAudience,PathUtility.PATH_MIN_TIME),
-                        autoCommands.idleFlywheelCommand(robot, FlywheelConfig.IDLE_VELOCITY,"Warm Up Flywheel")
-                ),
-                autoCommands.waitForScoringThenShootCommand(robot.vision,
-                        TARGET_COLOR,TARGET_LOCATION, "Third RED_Aud Shoot",
-                        autoCommands.shootSimulatedCommand("Simulated Shoot",ShootingConfig.MAX_SHOT_SECONDS)
-                ),
-                */
+               // autoCommands.shootContinuousCommandAuto(robot, "Second shoot",
+               //         autoShooting,val->flywheelSpinningForShot=val),
+                autoCommands.delayCommand(5),
 
                 // 6. Park
-                autoCommands.phaseCommand("6. Parking"),
                 new InstantCommand(() -> {
-                    phaseStatus = "6. Parking";
+                    phaseStatus = "7. Parking";
                     normalParkStarted = true;
                 }),
-                autoCommands.followPathCommand(paths.driveToPark,PathUtility.PATH_MIN_TIME),
-                new InstantCommand(() -> { follower.stop(); phaseStatus = "Finished";})
-            //    new InstantCommand(() -> {
-            //        follower.stop();
-            //        stopShootingHardware();
-            //        phaseStatus = "Finished";
-            //    })
+                autoCommands.followPathCommand(paths.scoringToPark,PathUtility.PATH_MIN_TIME),
+                new InstantCommand(() -> { follower.stop();
+                    stopShootingHardware();
+                    phaseStatus = "Finished";
+                }
+                )*/
         ).schedule();
     }
 
     @Override
     public void onUpdate() {
+
         if (autoTerminated) {
             return;
         }
@@ -239,7 +209,7 @@ public class BlueScoringNextAuto_Short extends NextFTCOpMode {
         follower.update();
         // Keep the latest valid field pose available for the Auto-to-TeleOp handoff.
         // This also covers early stops, interruptions, and emergency parking.
-        //saveCurrentPose();
+        //robot.saveAutonomousEndPose(follower.pose());
 
         // Keep commanding target RPM while shooting/spinning up so CompleteShooter's
         // 800 RPM idle loop does not override it
@@ -248,7 +218,7 @@ public class BlueScoringNextAuto_Short extends NextFTCOpMode {
         //}
 
         // Emergency park watchdog before 30s expiration
-        if (!emergencyParkTriggered && !normalParkStarted &&
+        if (!emergencyParkTriggered && (!normalParkStarted || !follower.isBusy()) &&
                 autoTimer.seconds() >= PathUtility.AUTO_SECONDS - PARK_RESERVE_SECONDS) {
             emergencyParkTriggered = true;
             //  flywheelSpinningForShot = false;
@@ -265,11 +235,11 @@ public class BlueScoringNextAuto_Short extends NextFTCOpMode {
                         autoCommands.followPathCommand(paths.emergencyPark(current),
                                 PathUtility.PATH_MIN_TIME),
                         new InstantCommand(() -> {
+                            robot.saveAutonomousEndPose(follower.pose());
                             follower.stop();
                             phaseStatus = "Emergency Parking Finished";
                         })
                 ).schedule();
-                //autoCommands.followPathCommand(paths.emergencyPark(current),PathUtility.PATH_MIN_TIME).schedule();
             } else {
                 phaseStatus = "Emergency Parking - Invalid Pose";
                 driveDiagnostics.stopAllMotors();
@@ -279,13 +249,7 @@ public class BlueScoringNextAuto_Short extends NextFTCOpMode {
         telemetry.addData("Phase", phaseStatus);
         telemetry.addData("Time", "%.2f / %.0f s", autoTimer.seconds(), PathUtility.AUTO_SECONDS);
         telemetry.addData("Pose", PathUtility.formatPose(follower.pose()));
-        // telemetry.addData("Pose saved for TeleOp", robot.getAutonomousEndPose() != null);
-        //telemetry.addData("Audience Scorable", robot.vision.isRedAudienceScorable());
-        //telemetry.addData("Flywheel Target / Actual RPM", "%.0f / %.0f",
-        //        flywheelSpinningForShot ? SHOT_FLYWHEEL_RPM : IDLE_FLYWHEEL_RPM,
-        //        robot.flywheel.getFlywheelRPM());
-        //telemetry.addData("Flywheel Ready", robot.flywheel.isReadyToShoot());
-        // telemetry.addData("Audience Scorable", robot.vision.getBestCell(TARGET_COLOR, TARGET_LOCATION) != null);
+        telemetry.addData("Scoring Scorable", robot.vision.isRedScoringScorable());
         telemetry.addData("Flywheel Shooting", flywheelSpinningForShot);
         telemetry.addData("Shot Target Velocity", autoShooting.targetVelocity);
         telemetry.addData("Actual Velocity", robot.flywheel.getVelocity());
@@ -300,9 +264,10 @@ public class BlueScoringNextAuto_Short extends NextFTCOpMode {
     @Override
     public void onStop() {
         autoTerminated = true;
-        robot.saveAutonomousEndPose(follower.pose());
         CommandManager.INSTANCE.cancelAll();
+
         if (follower != null) {
+            robot.saveAutonomousEndPose(follower.pose());
             follower.stop();
         }
         stopShootingHardware();
@@ -317,5 +282,7 @@ public class BlueScoringNextAuto_Short extends NextFTCOpMode {
         robot.transfer.stop();
         robot.blocker.close();
         robot.flywheel.stop();
+        robot.intakeRamp.raise();
+        robot.intakeRamp.stop();
     }
 }

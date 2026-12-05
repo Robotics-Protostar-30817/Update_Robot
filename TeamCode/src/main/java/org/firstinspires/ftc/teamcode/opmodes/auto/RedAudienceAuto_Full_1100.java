@@ -135,20 +135,14 @@ public class RedAudienceAuto_Full_1100 extends NextFTCOpMode {
                         autoCommands.followPathCommand(paths.driveToFlower,PathUtility.PATH_MIN_TIME),
                         autoCommands.lowerRampCommand(robot,"Lower the intakeRamp also")
                 ),
-                new ParallelGroup(
-                        autoCommands.manualDriveCommand(
-                                "Push Toward Flower",
-                                0.30, 0.0, 0.0, PathUtility.COLLECT_MAX_TIME),
-                        autoCommands.intakeCommand(robot, "Collect Pollens", 1.0,
-                                PathUtility.COLLECT_MAX_TIME)
-                ),
-                autoCommands.raiseRampCommand(robot, "finish intake"),
+                autoCommands.pushIntakeCommand(robot,0.3,0.2,PathUtility.COLLECT_MAX_TIME/2),
 
                 // 4. Return to Audience shootPose & pre-spin flywheel during transit
                 autoCommands.phaseCommand("4. Return + Spin Up"),
                 new ParallelGroup(
                         autoCommands.followPathCommand(paths.flowerToAudience,PathUtility.PATH_MIN_TIME),
-                        autoCommands.idleFlywheelCommand(robot, FlywheelConfig.IDLE_VELOCITY,"Warm Up Flywheel")
+                        autoCommands.idleFlywheelCommand(robot, FlywheelConfig.IDLE_VELOCITY,"Warm Up Flywheel"),
+                        autoCommands.raiseRampCommand(robot, "finish intake")
                 ),
                 autoCommands.phaseCommand("5. Check and Shoot"),
                 autoCommands.waitForScoringThenShootCommand(robot.vision,

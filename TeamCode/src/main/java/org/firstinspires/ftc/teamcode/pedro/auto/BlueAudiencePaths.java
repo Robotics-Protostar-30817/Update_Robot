@@ -16,7 +16,10 @@ import com.pedropathing.paths.Path;
  */
 public final class BlueAudiencePaths {
     private final PoseFactory p = PoseFactory.degrees();
+    //public final Pose blue_corner = p.of(136, 9.5,270);
 
+    //public final Pose red_corner =p.of(14,136, 270);
+    //public final Pose parkOnlyPos = p.of(129, 24,270);
     //public final static Pose
     // Estimated image positions: left green point, green/purple junction,
     // upper green point, and upper-left purple point respectively.
@@ -25,9 +28,10 @@ public final class BlueAudiencePaths {
     public final Pose turningPose90 = p.of(96,20, 90);
     public final Pose turningPose270 = p.of(96, 20, 270);
     public final Pose flowerPose = p.of(96.0, 15.0, 270.0);
-    public final Pose parkPose = p.of(132.0, 24.0, 270.0);
+    public final Pose parkPose = p.of(132.0, 24.0, 90.0);
 
 
+    public final Path parkOnly;
 
     public final Path initialApproach;//from start to scoring
     public final Path driveToTurningPoint; //from scoring to turning point
@@ -39,6 +43,9 @@ public final class BlueAudiencePaths {
 
     /** Constructs the four estimated strategy segments. */
     public BlueAudiencePaths() {
+
+        parkOnly = straight(scoringPose,parkPose);
+
         initialApproach = straight(startPose, scoringPose);
 
         //flowerToScoring = fixHeadingStraight(flowerPose, scoringPose);

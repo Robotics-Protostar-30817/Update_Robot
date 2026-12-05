@@ -35,7 +35,7 @@ public final class BlueScoringPaths {
     public final Pose flowerPose = p.of(129, 96.0, 0.0) ;
 
     /** Strategy-sheet parking target. */
-    public final Pose parkPose = p.of(127.0, 47.0, 270.0);
+    public final Pose parkPose = p.of(130.0, 47.0, 270.0);
 
     public final Pose controlLegPose = p.of(130,98,0);
     public final Path initialApproach;

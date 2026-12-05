@@ -20,6 +20,8 @@ public final class RedScoringPaths {
     // upper green point, and upper-left purple point respectively.
 
     //for teleOp reset initial pos
+    //public final Pose red_corner =p.of(20,136, 270);
+    //public final Pose parkOnlyPos = p.of(15, 120,270);
     public final static Pose red_park =PoseFactory.degrees().of(12.0, 120.0, 180.0);
     public final Pose startPose = p.of(59, 136.0, 270.0);
     public final Pose scoringPose = p.of(59, 127.0, 270.0);
@@ -31,6 +33,7 @@ public final class RedScoringPaths {
             p.of(48, 120, 90);
     //public final Pose turningPose = p.of(48, 127.0, 90);
     public final Pose flowerPose = p.of(48.0, 129.0, 90.0);
+
     public final Pose parkPose = p.of(12.0, 120.0, 180.0);
 
     public final Path initialApproach;//from start to scoring
@@ -39,9 +42,13 @@ public final class RedScoringPaths {
     public final Path flowerToTurningPoint; //back from flower
     public final Path turningPointToScoring; //back to scoring
     public final Path scoringToPark;
+    public final Path parkOnly;
 
     /** Constructs the four estimated strategy segments. */
     public RedScoringPaths() {
+
+        parkOnly = straight(scoringPose,parkPose);
+
         initialApproach = straight(startPose, scoringPose);
 
 

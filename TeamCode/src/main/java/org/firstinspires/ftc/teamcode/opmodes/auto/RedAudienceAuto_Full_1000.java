@@ -2,8 +2,7 @@ package org.firstinspires.ftc.teamcode.opmodes.auto;
 
 import static com.pedropathing.ivy.Scheduler.schedule;
 import static org.firstinspires.ftc.teamcode.utility.ShootingConfig.autoShooting;
-import static org.firstinspires.ftc.teamcode.utility.ShootingConfig.close_autoShooting;
-import static org.firstinspires.ftc.teamcode.utility.ShootingConfig.autoShooting_1075;
+import static org.firstinspires.ftc.teamcode.utility.ShootingConfig.autoShooting_low;
 
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
@@ -18,8 +17,8 @@ import org.firstinspires.ftc.teamcode.pedro.auto.PathUtility;
 import org.firstinspires.ftc.teamcode.pedro.auto.RedAudiencePaths;
 import org.firstinspires.ftc.teamcode.subsystems.Vision;
 import org.firstinspires.ftc.teamcode.utility.FlywheelConfig;
-import org.firstinspires.ftc.teamcode.utility.ShootingConfig;
 
+import dev.nextftc.core.commands.Command;
 import dev.nextftc.core.commands.CommandManager;
 import dev.nextftc.core.commands.groups.ParallelGroup;
 import dev.nextftc.core.commands.groups.SequentialGroup;
@@ -32,10 +31,10 @@ import dev.nextftc.ftc.NextFTCOpMode;
  * Keeps AutoAim disabled; checks Vision for Red Audience scorability, spins flywheel
  * from 800 RPM standby to SHOT_FLYWHEEL_RPM, opens blocker, and feeds POLLEN.
  */
-@Autonomous(name = "RedAud_Full - Close ", group = "Autonomous")
-public class RedAudienceAuto_Full_Close extends NextFTCOpMode {
+@Autonomous(name = "RedAud_Full - Low (1000) ", group = "Autonomous")
+public class RedAudienceAuto_Full_1000 extends NextFTCOpMode {
 
-    private static final String LOG_TAG = "RedAud_Short_NextNO";
+    private static final String LOG_TAG = "Red audience";
     private static final Vision.Cell.Color TARGET_COLOR = Vision.Cell.Color.RED;
 
     private static final Vision.Cell.Location TARGET_LOCATION = Vision.Cell.Location.AUDIENCE;
@@ -64,7 +63,7 @@ public class RedAudienceAuto_Full_Close extends NextFTCOpMode {
     private String phaseStatus = "Initialized";
 
 
-    public RedAudienceAuto_Full_Close() {
+    public RedAudienceAuto_Full_1000() {
         addComponents(new SubsystemComponent(robot.shooterAndVisionSubsystems()));
         //addComponents(new SubsystemComponent(vision));
     }
@@ -106,6 +105,13 @@ public class RedAudienceAuto_Full_Close extends NextFTCOpMode {
         telemetry.update();
     }
 
+    private Command shot(String label) {
+
+        return autoCommands.shootContinuousCommandAuto(robot, label,
+                autoShooting_low, value -> flywheelSpinningForShot = value);
+
+    }
+
     @Override
     public void onStartButtonPressed() {
         autoTimer.reset();
@@ -120,54 +126,40 @@ public class RedAudienceAuto_Full_Close extends NextFTCOpMode {
                 // 1. Approach shootPose while pre-spinning flywheel to SHOT_FLYWHEEL_RPM
                 autoCommands.phaseCommand("1. Approach + Spin Up"),
                 new ParallelGroup(
-                        autoCommands.followPathCommand(paths.initialApproach_close,
+                        autoCommands.followPathCommand(paths.initialApproach,
                                 PathUtility.PATH_MIN_TIME),
                         autoCommands.idleFlywheelCommand(robot,
                                 FlywheelConfig.IDLE_VELOCITY,"Warm Up Flywheel")
                 ),
                 //2. Shot directly since RedAudience Cell is available.
                 autoCommands.phaseCommand("2. Shot Pre-load"),
-                autoCommands.shootContinuousCommandAuto(robot, "First shoot",
-                        close_autoShooting,
-                        val->flywheelSpinningForShot=val),
+                //autoCommands.shootContinuousCommandAuto(robot, "First shoot",
+                //        close_autoShooting,
+                //        val->flywheelSpinningForShot=val),
+                shot("first shoot"),
                 // 3. Drive to Flower & collect
                 autoCommands.phaseCommand("3. Drive & Collect Flower"),
                 new ParallelGroup(
-                        autoCommands.followPathCommand(paths.driveToFlower_close,PathUtility.PATH_MIN_TIME),
+                        autoCommands.followPathCommand(paths.driveToFlower,PathUtility.PATH_MIN_TIME),
                         autoCommands.lowerRampCommand(robot,"Lower the intakeRamp also")
                 ),
                 autoCommands.pushIntakeCommand(robot,0.3,0.2,PathUtility.COLLECT_MAX_TIME/2),
-                /*
-                new ParallelGroup(
-                        //autoCommands.manualDriveCommand(
-                          //      "Push Toward Flower",
-                            //    0.30, 0.0, 0.0, PathUtility.COLLECT_MAX_TIME),
-                        new SequentialGroup(
-                                autoCommands.manualDriveCommand(
-                                        "Forward and Left",
-                                        0.30, 0.2, 0, 1),
 
-                                autoCommands.manualDriveCommand(
-                                        "Forward and Right",
-                                        0.30, -0.2, 0, 1)
-                        ),
-                        autoCommands.intakeCommand(robot, "Collect Pollens", 1.0,
-                                PathUtility.COLLECT_MAX_TIME)
-                ),*/
-                autoCommands.raiseRampCommand(robot, "finish intake"),
 
                 // 4. Return to Audience shootPose & pre-spin flywheel during transit
                 autoCommands.phaseCommand("4. Return + Spin Up"),
                 new ParallelGroup(
-                        autoCommands.followPathCommand(paths.flowerToAudience_close,PathUtility.PATH_MIN_TIME),
-                        autoCommands.idleFlywheelCommand(robot, FlywheelConfig.IDLE_VELOCITY,"Warm Up Flywheel")
+                        autoCommands.followPathCommand(paths.flowerToAudience,PathUtility.PATH_MIN_TIME),
+                        autoCommands.idleFlywheelCommand(robot, FlywheelConfig.IDLE_VELOCITY,"Warm Up Flywheel"),
+                        autoCommands.raiseRampCommand(robot, "finish intake")
                 ),
                 autoCommands.phaseCommand("5. Check and Shoot"),
                 autoCommands.waitForScoringThenShootCommand(robot.vision,
                         TARGET_COLOR,TARGET_LOCATION, "Second RED_Aud Shoot",
-                        autoCommands.shootContinuousCommandAuto(robot, "Second shoot",
-                                close_autoShooting,
-                                val->flywheelSpinningForShot=val)
+                        shot("second shot")
+                       // autoCommands.shootContinuousCommandAuto(robot, "Second shoot",
+                         //       close_autoShooting,
+                           //     val->flywheelSpinningForShot=val)
                 ),
                 /*
                 // 6. Drive to Garden & collect (drop flywheel back to 800 RPM standby)
