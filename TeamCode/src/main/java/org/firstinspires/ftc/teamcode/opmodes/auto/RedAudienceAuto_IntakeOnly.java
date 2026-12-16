@@ -38,7 +38,7 @@ public class RedAudienceAuto_IntakeOnly extends NextFTCOpMode {
     private static final String LOG_TAG = "RedAud_Short_NextNO";
     private static final Vision.Cell.Color TARGET_COLOR = Vision.Cell.Color.RED;
 
-    private static final Vision.Cell.Location TARGET_LOCATION = Vision.Cell.Location.AUDIENCE;
+    private static final Vision.Cell.Location TARGET_LOCATION = Vision.Cell.Location.SCORING;
     private boolean autoTerminated = false;
     //private static final double AUTO_SECONDS = 30.0;
     private static final double PARK_RESERVE_SECONDS = 3;

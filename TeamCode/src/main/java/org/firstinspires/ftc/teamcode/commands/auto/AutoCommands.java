@@ -4,13 +4,13 @@ import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.util.ElapsedTime;
-import android.util.Log;
+//import android.util.Log;
 
 import org.firstinspires.ftc.teamcode.Robot;
-import org.firstinspires.ftc.teamcode.pedro.auto.DriveDiagnostics;
+//import org.firstinspires.ftc.teamcode.pedro.auto.DriveDiagnostics;
 import org.firstinspires.ftc.teamcode.subsystems.CompleteShooter;
 import org.firstinspires.ftc.teamcode.subsystems.Vision;
-import org.firstinspires.ftc.teamcode.subsystems.IntakeRamp;
+//import org.firstinspires.ftc.teamcode.subsystems.IntakeRamp;
 
 import org.firstinspires.ftc.teamcode.utility.FlywheelConfig;
 import org.firstinspires.ftc.teamcode.utility.ShootingConfig;
@@ -105,9 +105,9 @@ public class AutoCommands {
                 })
                 .setIsDone(() -> timer.seconds() >= min_time && !follower.isBusy())
                 .setStop(interrupted -> {
-                    Pose before = follower.pose();
+                    //Pose before = follower.pose();
                     if (interrupted) follower.stop();
-                    Pose after = follower.pose();
+                    //Pose after = follower.pose();
                    // log(interrupted ? "Path Interrupted" : "Path Finished");
                   //  if (driveDiagnostics != null) {
                   //      driveDiagnostics.logPoseDifference(autoTimer.seconds(), getPhase.get(), before, after);
@@ -261,8 +261,6 @@ public class AutoCommands {
     /**
      * Waits for flywheel to reach SHOT_FLYWHEEL_RPM, opens blocker, feeds for FEED_DURATION_SECONDS,
      * then closes blocker and stops the upper feed motor.
-     */
-    /**
      * Executes a fixed shooting volley.
      * <p>
      * Stage 0: Wait for flywheel to reach target RPM.
@@ -459,9 +457,9 @@ public class AutoCommands {
                      //       || error > errorTolerance) {
                     if (!Double.isFinite(actual) ||notReady){
                         inBand[0] = false;
-                      //  Log.i("SHOOT_DEBUG", String.format(
+                      /*  Log.i("SHOOT_DEBUG", String.format(
                      //////           "Outside Band: target=%.1f actual=%.1f error=%.1f",
-                       //         targetVelocity, actual, error));
+                       //         targetVelocity, actual, error));*/
                         return;
                     }
 
